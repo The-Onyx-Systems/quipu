@@ -71,9 +71,11 @@ h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.06; letter-spacing: -.055
 .row-meter, .coverage-track { height: 4px; display: block; overflow: hidden; background: #d8dfd9; border-radius: 4px; }
 .row-meter i, .coverage-track i { display: block; height: 100%; background: var(--sea); border-radius: inherit; }
 .row-score { text-align: end; font: 12px var(--mono); }
-.cutline-note { display: grid; grid-template-columns: 100px 1fr 55px; align-items: center; gap: 16px; color: var(--muted); background: rgba(25,45,50,.035); padding: 11px 12px; font-size: 10px; }
-.cutline-note span:first-child { font: 10px var(--mono); color: var(--ink); }
-.cutline-note b { text-align: end; color: var(--ink); font: 11px var(--mono); }
+.cutline-compare { display: grid; grid-template-columns: minmax(130px, 1fr) repeat(2, minmax(145px, .8fr)); align-items: center; gap: 10px 18px; color: var(--muted); background: rgba(25,45,50,.035); padding: 13px 12px; font-size: 10px; }
+.cutline-title span, .boundary-candidate span { display: block; color: var(--ink); font: 10px var(--mono); }
+.cutline-title small, .boundary-candidate small { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.boundary-candidate b { display: block; margin-top: 5px; color: var(--sea); font: 13px var(--mono); }
+.cutline-compare > p { grid-column: 1 / -1; margin: 0; padding-top: 9px; border-top: 1px solid #dbe1dc; font-size: 9px; line-height: 1.5; }
 .sequence-block { padding: 20px 22px 10px; background: var(--paper); border: 1px solid var(--line); }
 .sequence-block .section-heading { align-items: center; }
 .plain-tag { padding: 6px 9px; background: var(--sea-pale); color: var(--sea); font: 10px var(--mono); border-radius: 2px; }
@@ -215,8 +217,8 @@ dt { color: var(--muted); } dd { font-family: var(--mono); text-align: end; }
   .side-rail { grid-template-columns: minmax(0, 1fr); }
   .candidate-row { grid-template-columns: 28px minmax(118px, 1fr) 64px; gap: 9px; }
   .row-meter { display: none; }
-  .cutline-note { grid-template-columns: 80px 1fr; gap: 8px; }
-  .cutline-note b { grid-column: 2; }
+  .cutline-compare { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cutline-title, .cutline-compare > p { grid-column: 1 / -1; }
   .model-band { padding: 20px; }
   .model-copy { gap: 13px; }
   .model-totals { padding-inline-start: 40px; }

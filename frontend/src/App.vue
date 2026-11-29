@@ -50,6 +50,7 @@ const selectedValidation = computed(() =>
 )
 const sixth = computed(() => candidates.value[5] ?? null)
 const topFive = computed(() => candidates.value.slice(0, 5))
+const fifth = computed(() => candidates.value[4] ?? null)
 const generatedAt = computed(() => {
   if (!artifact.value) return ''
   return new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' }).format(
@@ -160,10 +161,22 @@ function select(candidate: Candidate) {
                 <span class="row-score">{{ percent(candidate.structural_score) }}</span>
               </button>
             </div>
-            <div v-if="sixth" class="cutline-note">
-              <span>6.º {{ sixth.quipu_id }}</span>
-              <span>La posición límite se decide por similitud, evidencia ajustada y estabilidad.</span>
-              <b>{{ percent(sixth.structural_score) }}</b>
+            <div v-if="sixth && fifth" class="cutline-compare">
+              <div class="cutline-title">
+                <span>El límite del top cinco</span>
+                <small>Similitud, evidencia ajustada y estabilidad se consideran por separado.</small>
+              </div>
+              <div class="boundary-candidate">
+                <span>5.º · {{ fifth.quipu_id }}</span>
+                <b>{{ percent(fifth.structural_score) }}</b>
+                <small>p ajustado {{ pValue(fifth.p_adjusted) }} · estabilidad {{ percent(fifth.robustness) }}</small>
+              </div>
+              <div class="boundary-candidate">
+                <span>6.º · {{ sixth.quipu_id }}</span>
+                <b>{{ percent(sixth.structural_score) }}</b>
+                <small>p ajustado {{ pValue(sixth.p_adjusted) }} · estabilidad {{ percent(sixth.robustness) }}</small>
+              </div>
+              <p>El puesto final refleja el índice combinado publicado; estas métricas permiten revisar el intercambio que determina el corte.</p>
             </div>
           </section>
 
