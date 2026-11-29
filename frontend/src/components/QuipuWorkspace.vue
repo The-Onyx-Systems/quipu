@@ -96,6 +96,10 @@ function fitView() {
   canvasEl.value?.fitView()
 }
 
+function actualSize() {
+  canvasEl.value?.actualSize()
+}
+
 function onPatternHighlight(ids: string[] | null) {
   patternHighlight.value = ids
 }
@@ -143,6 +147,7 @@ function onSelect(cordId: string) {
         <button class="qv-btn" title="Reducir" aria-label="Reducir" @click="zoomStep(1 / 1.3)">−</button>
         <button class="qv-btn" title="Ampliar" aria-label="Ampliar" @click="zoomStep(1.3)">+</button>
         <button class="qv-btn" title="Ajustar todo el quipu a la pantalla" @click="fitView">Ajustar</button>
+        <button class="qv-btn" title="Tamaño real sin mover la posición actual" @click="actualSize">1:1</button>
       </div>
     </div>
 

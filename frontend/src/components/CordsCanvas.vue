@@ -186,8 +186,12 @@ function zoomStep(factor: number) {
   zoomAt(factor, size.value.w / 2, size.value.h / 2)
 }
 
+/**
+ * Switches to scale 1 while keeping the content point currently under the
+ * viewport center in place, instead of recentering the whole quipu.
+ */
 function actualSize() {
-  view.value = { k: 1, x: (size.value.w - contentW.value) / 2, y: 20 }
+  zoomAt(1 / view.value.k, size.value.w / 2, size.value.h / 2)
 }
 
 let drag: { x: number; y: number; vx: number; vy: number } | null = null
@@ -303,7 +307,7 @@ function tipLines(cord: Cord): { label: string; value: string }[] {
   return lines
 }
 
-defineExpose({ fitView, zoomStep })
+defineExpose({ fitView, zoomStep, actualSize })
 </script>
 
 <template>
