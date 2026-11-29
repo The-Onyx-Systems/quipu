@@ -128,15 +128,15 @@ const kindLabels: Record<Pattern['kind'], string> = {
 </script>
 
 <template>
-  <div class="ws-view board-scroll patterns-list">
-    <p v-if="!patterns.length" class="ws-empty">
+  <div class="patterns-panel">
+    <p v-if="!patterns.length" class="patterns-empty">
       No se detectaron patrones de repetición, racha o progresión en esta ficha con los criteros
       declarados (mínimo tres cuerdas).
     </p>
     <template v-else>
       <div class="patterns-head">
         <span>{{ patterns.length }} patrones detectados</span>
-        <button class="qv-btn" type="button" @click="clear">Limpiar resaltado</button>
+        <button class="qv-btn clear-btn" type="button" @click="clear">Limpiar todo</button>
       </div>
       <button
         v-for="pattern in patterns"

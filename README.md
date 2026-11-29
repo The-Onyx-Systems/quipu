@@ -1,6 +1,6 @@
-# QuipuRank
+# Kamayuq
 
-QuipuRank explores which archaeological quipus show structural patterns
+Kamayuq explores which archaeological quipus show structural patterns
 most compatible with the Huánuco reference model. It makes the search and
 its uncertainty inspectable; it does not claim to translate quipus or
 establish historical equivalence.

@@ -63,13 +63,15 @@ const selected = computed(
             <span class="section-meta">{{ candidates.length }} candidatos elegibles</span>
           </div>
           <div class="cand-list">
-            <button
+            <div
               v-for="candidate in topFive"
               :key="candidate.quipu_id"
               class="cand-row"
               :class="{ chosen: candidate.quipu_id === selectedId }"
-              type="button"
+              role="button"
+              tabindex="0"
               @click="emit('select', candidate.quipu_id)"
+              @keydown.enter="emit('select', candidate.quipu_id)"
             >
               <span class="rank-number">{{ candidate.rank }}</span>
               <span class="cand-name">
@@ -78,7 +80,18 @@ const selected = computed(
               </span>
               <span class="meter" aria-hidden="true"><i :style="{ width: percent(candidate.structural_score) }" /></span>
               <span class="row-score">{{ percent(candidate.structural_score) }}</span>
-            </button>
+              <button
+                class="row-link"
+                type="button"
+                :title="`Abrir ${candidate.quipu_id} en el visualizador`"
+                :aria-label="`Abrir ${candidate.quipu_id} en el visualizador`"
+                @click.stop="emit('navigate', 'visualizer', candidate.quipu_id)"
+              >
+                <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18M7 5v14M12 5v9M17 5v12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
           </div>
           <div v-if="fifth && sixth" class="boundary">
             <div class="boundary-head">

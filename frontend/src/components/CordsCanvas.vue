@@ -106,8 +106,27 @@ const svgContent = computed(() => {
     }
   }
 
+  let groupOutlines = ''
+  if (props.layers.grupos) {
+    let runStart = 0
+    for (let i = 1; i <= prims.length; i++) {
+      const currentId = prims[runStart]!.cord.okr_group_id ?? null
+      const nextId = i < prims.length ? prims[i]!.cord.okr_group_id ?? null : null
+      if (i === prims.length || nextId !== currentId) {
+        if (currentId !== null) {
+          const x0 = PAD + runStart * spacing.value
+          const x1 = PAD + (i - 1) * spacing.value + spacing.value
+          groupOutlines +=
+            `<rect x="${x0}" y="${ROPE_Y - 36}" width="${x1 - x0}" height="${CORD_L + 118}" rx="8" class="viz-group-outline"/>` +
+            `<text x="${x0 + 6}" y="${ROPE_Y - 22}" class="viz-group-label">G${currentId}</text>`
+        }
+        runStart = i
+      }
+    }
+  }
+
   const lastX = PAD + (prims.length - 0.5) * spacing.value
-  let out = band + mainRope(PAD - 16, lastX + 20, ROPE_Y)
+  let out = band + groupOutlines + mainRope(PAD - 16, lastX + 20, ROPE_Y)
 
   prims.forEach((item, index) => {
     const x = PAD + (index + 0.5) * spacing.value

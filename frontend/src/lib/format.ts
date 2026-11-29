@@ -35,6 +35,16 @@ export function colorStatusLabel(status: string): string {
   return COLOR_STATUS_LABELS[status] ?? status
 }
 
+/** Estado multi-line: value availability on one line, color completeness on the next. */
+export function valueStatusTitle(status: string): string {
+  const label = VALUE_STATUS_LABELS[status] ?? status
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+export function colorStatusTitle(status: string): string {
+  return `Color ${COLOR_STATUS_LABELS[status] ?? status}`
+}
+
 export function cordOrderLabel(cord: {
   recorded_order: number | null
   record_index: number

@@ -1,46 +1,40 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CordsCanvas from './CordsCanvas.vue'
-import CompareStrips from './CompareStrips.vue'
-import GroupsBoard from './GroupsBoard.vue'
 import NumbersGrid from './NumbersGrid.vue'
-import PatternsPanel from './PatternsPanel.vue'
 import TipButton from './TipButton.vue'
 import type { VizLayers } from '../lib/render'
 import type { Cord } from '../types'
-import type { CompareStrip } from './CompareStrips.vue'
 
 const props = withDefaults(
   defineProps<{
     cords: Cord[]
     highlightIds?: string[]
+    bandLabel?: string
     label?: string
-    compareStrips?: CompareStrip[]
-    compareOptions?: { id: string; label: string }[]
+    railOpen?: boolean
   }>(),
   {
     highlightIds: () => [],
+    bandLabel: 'Segmento con mejor ajuste',
     label: '',
-    compareStrips: () => [],
-    compareOptions: () => [],
+    railOpen: true,
   },
 )
 
 const emit = defineEmits<{
   select: [cordId: string]
   viewChange: [view: ViewId]
-  addCompare: [quipuId: string]
-  removeCompare: [quipuId: string]
+  toggleRail: []
 }>()
 
-type ViewId = 'cuerdas' | 'grupos' | 'patrones' | 'numeros' | 'comparar'
+type ViewId = 'cuerdas' | 'grupos' | 'patrones' | 'numeros'
 
 const VIEWS: { id: ViewId; icon: string; label: string }[] = [
   { id: 'cuerdas', icon: 'cuerdas', label: 'Vista de cuerdas: dibuja el quipu completo con nudos por posición decimal' },
-  { id: 'grupos', icon: 'grupos', label: 'Vista de grupos: tarjetas por grupo registrado con sumas y cobertura' },
+  { id: 'grupos', icon: 'grupos', label: 'Vista de grupos: contorno de cada grupo registrado sobre el quipu' },
   { id: 'patrones', icon: 'patrones', label: 'Vista de patrones: valores repetidos, rachas de color y progresiones' },
-  { id: 'numeros', icon: 'numeros', label: 'Vista numérica: dígitos por posición decimal, como en el quipu' },
-  { id: 'comparar', icon: 'comparar', label: 'Vista comparativa: superpone fichas alineadas por posición' },
+  { id: 'numeros', icon: 'numeros', label: 'Vista numérica: dígitos por posición decimal, con desplazamiento y zoom' },
 ]
 
 const LAYERS: { id: keyof VizLayers; icon: string; label: string }[] = [
@@ -48,6 +42,7 @@ const LAYERS: { id: keyof VizLayers; icon: string; label: string }[] = [
   { id: 'valores', icon: 'valores', label: 'Capa de valores: muestra el valor registrado bajo cada cuerda' },
   { id: 'nudos', icon: 'nudos', label: 'Capa de nudos: dibuja los nudos por posición decimal' },
   { id: 'subs', icon: 'subsidiarias', label: 'Capa de subsidiarias: muestra las cuerdas colgantes secundarias' },
+  { id: 'grupos', icon: 'grupos', label: 'Capa de grupos: contorno de cada grupo registrado' },
   { id: 'segmento', icon: 'segmento', label: 'Capa de segmento: resalta la zona con mejor ajuste' },
 ]
 
@@ -57,10 +52,11 @@ const layers = ref<VizLayers>({
   valores: true,
   nudos: true,
   subs: true,
+  grupos: false,
   segmento: true,
 })
-const patternHighlight = ref<string[] | null>(null)
 const canvasEl = ref<InstanceType<typeof CordsCanvas> | null>(null)
+const numbersEl = ref<InstanceType<typeof NumbersGrid> | null>(null)
 const toolbarEl = ref<HTMLElement | null>(null)
 const toolbarHeight = ref(60)
 
@@ -78,43 +74,45 @@ onMounted(() => {
 
 onBeforeUnmount(() => toolbarObserver?.disconnect())
 
-const effectiveHighlight = computed(
-  () => patternHighlight.value ?? props.highlightIds ?? [],
+const activeLayers = computed<VizLayers>(() =>
+  view.value === 'grupos' ? { ...layers.value, grupos: true } : layers.value,
 )
 
-const bandLabel = computed(() =>
-  patternHighlight.value ? 'Patrón resaltado' : 'Segmento con mejor ajuste',
-)
-
-const showLayers = computed(() => view.value === 'cuerdas' || view.value === 'grupos' || view.value === 'patrones')
-const showZoom = computed(() => view.value === 'cuerdas' || view.value === 'patrones')
+const showLayers = computed(() => view.value !== 'numeros')
+const showZoom = computed(() => view.value === 'cuerdas' || view.value === 'patrones' || view.value === 'numeros')
 
 watch(
   () => props.cords,
   () => {
-    patternHighlight.value = null
-  },
-)
-
-watch(
-  () => props.highlightIds,
-  () => {
-    patternHighlight.value = null
+    if (view.value === 'cuerdas' || view.value === 'grupos') return
+    view.value = 'cuerdas'
   },
 )
 
 watch(view, (value) => emit('viewChange', value))
 
 function zoomStep(factor: number) {
-  canvasEl.value?.zoomStep(factor)
+  if (view.value === 'numeros') {
+    numbersEl.value?.zoomStep(factor)
+  } else {
+    canvasEl.value?.zoomStep(factor)
+  }
 }
 
 function fitView() {
-  canvasEl.value?.fitView()
+  if (view.value === 'numeros') {
+    numbersEl.value?.fitView()
+  } else {
+    canvasEl.value?.fitView()
+  }
 }
 
-function onPatternHighlight(ids: string[] | null) {
-  patternHighlight.value = ids
+function actualSize() {
+  if (view.value === 'numeros') {
+    numbersEl.value?.actualSize()
+  } else {
+    canvasEl.value?.actualSize()
+  }
 }
 
 function onSelect(cordId: string) {
@@ -125,6 +123,12 @@ function onSelect(cordId: string) {
 <template>
   <div class="ws" :style="{ '--ws-toolbar-h': `${toolbarHeight}px` }">
     <div ref="toolbarEl" class="ws-toolbar" role="toolbar" aria-label="Vistas y capas del visualizador">
+      <TipButton
+        icon="fichas"
+        :text="railOpen ? 'Ocultar la lista de fichas' : 'Mostrar la lista de fichas'"
+        :active="railOpen"
+        @click="emit('toggleRail')"
+      />
       <div class="ws-view-switch" role="group" aria-label="Vistas">
         <TipButton
           v-for="item in VIEWS"
@@ -150,50 +154,34 @@ function onSelect(cordId: string) {
         <TipButton icon="reducir" text="Reducir" @click="zoomStep(1 / 1.3)" />
         <TipButton icon="ampliar" text="Ampliar" @click="zoomStep(1.3)" />
         <TipButton icon="ajustar" text="Ajustar todo el quipu a la pantalla" @click="fitView" />
-        <button class="qv-btn" type="button" title="Tamaño real sin mover la posición actual" @click="canvasEl?.actualSize()">
+        <button class="qv-btn" type="button" title="Tamaño real sin mover la posición actual" @click="actualSize">
           1:1
         </button>
       </div>
     </div>
 
     <CordsCanvas
-      v-if="view === 'cuerdas' || view === 'patrones'"
+      v-if="view === 'cuerdas' || view === 'grupos' || view === 'patrones'"
       ref="canvasEl"
       :cords="cords"
-      :highlight-ids="effectiveHighlight"
-      :layers="layers"
+      :highlight-ids="highlightIds"
+      :layers="activeLayers"
       :label="label"
       :top-inset="toolbarHeight"
       :band-label="bandLabel"
       @select="onSelect"
     />
-    <GroupsBoard
-      v-else-if="view === 'grupos'"
-      :cords="cords"
-      :highlight-ids="effectiveHighlight"
-      :layers="layers"
-      @select="onSelect"
-    />
     <NumbersGrid
-      v-else-if="view === 'numeros'"
-      :cords="cords"
-      :highlight-ids="effectiveHighlight"
-      @select="onSelect"
-    />
-    <CompareStrips
       v-else
-      :strips="compareStrips"
-      :compare-options="compareOptions"
+      ref="numbersEl"
+      :cords="cords"
+      :highlight-ids="highlightIds"
+      :top-inset="toolbarHeight"
       @select="onSelect"
-      @add-compare="(id: string) => emit('addCompare', id)"
-      @remove-compare="(id: string) => emit('removeCompare', id)"
     />
 
-    <PatternsPanel
-      v-if="view === 'patrones'"
-      class="patterns-float"
-      :cords="cords"
-      @highlight="onPatternHighlight"
-    />
+    <div v-if="$slots.float" class="float-rail">
+      <slot name="float" />
+    </div>
   </div>
 </template>

@@ -2,8 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { loadCordIndex } from '../api/analysis'
 import InfoTip from '../components/InfoTip.vue'
+import PatternsPanel from '../components/PatternsPanel.vue'
 import QuipuWorkspace from '../components/QuipuWorkspace.vue'
-import { COLOR_STATUS_LABELS, VALUE_STATUS_LABELS, cordOrderLabel, patternLabel, percent, pValue } from '../lib/format'
+import { colorStatusTitle, valueStatusTitle, cordOrderLabel, patternLabel, percent, pValue } from '../lib/format'
 import { cordColor } from '../lib/quipu'
 import type { AnalysisArtifact, Candidate, Cord, CordIndex } from '../types'
 
@@ -13,20 +14,20 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  navigate: [view: 'ranking' | 'validation']
+  navigate: [view: string, quipuId?: string]
   select: [quipuId: string]
 }>()
+
+const REFERENCE_ID = 'QU1001'
 
 const cordIndex = ref<CordIndex | null>(null)
 const loadError = ref('')
 const quipuId = ref('')
 const overrideHighlight = ref<string[] | null>(null)
+const patternHighlight = ref<string[] | null>(null)
 const query = ref('')
-const REFERENCE_ID = 'QU1001'
-
 const railOpen = ref(window.innerWidth > 900)
 const selectedCordId = ref('')
-const compareIds = ref<string[]>([REFERENCE_ID])
 const activeView = ref('cuerdas')
 
 onMounted(async () => {
@@ -44,6 +45,7 @@ watch(
     if (!request.id) return
     quipuId.value = request.id
     overrideHighlight.value = request.highlight.length ? [...request.highlight] : null
+    patternHighlight.value = null
     selectedCordId.value = ''
   },
   { immediate: true },
@@ -69,7 +71,9 @@ const railItems = computed<RailItem[]>(() => {
     {
       quipu_id: REFERENCE_ID,
       alias: 'Referencia moderna de Huánuco',
-      primary_cord_count: cordIndex.value.reference.cords.filter((cord) => (cord.okr_level ?? 1) === 1 && !cord.parent_cord_id).length,
+      primary_cord_count: cordIndex.value.reference.cords.filter(
+        (cord) => (cord.okr_level ?? 1) === 1 && !cord.parent_cord_id,
+      ).length,
       candidate: null,
       isReference: true,
     },
@@ -104,42 +108,14 @@ const activeCords = computed(() => {
   return props.artifact.details[quipuId.value]?.cords ?? []
 })
 
-const compareStrips = computed(() => {
-  if (!cordIndex.value) return []
-  const strips = [{ id: quipuId.value, label: quipuId.value, cords: activeCords.value }]
-  for (const id of compareIds.value) {
-    if (id === quipuId.value) continue
-    const cords =
-      id === REFERENCE_ID
-        ? cordIndex.value.reference.cords
-        : cordIndex.value.quipus.find((item) => item.quipu_id === id)?.cords ?? []
-    strips.push({ id, label: id, cords })
-  }
-  return strips
-})
-
-const compareOptions = computed(() => {
-  if (!cordIndex.value) return []
-  return cordIndex.value.quipus.map((entry) => ({
-    id: entry.quipu_id,
-    label: entry.alias ? `${entry.quipu_id} · ${entry.alias}` : entry.quipu_id,
-  }))
-})
-
-function addCompare(id: string) {
-  if (!compareIds.value.includes(id) && compareIds.value.length < 3) {
-    compareIds.value = [...compareIds.value, id]
-  }
-}
-
-function removeCompare(id: string) {
-  compareIds.value = compareIds.value.filter((item) => item !== id)
-}
-
 const activeCandidate = computed(() => candidatesById.value.get(quipuId.value) ?? null)
 
 const highlightIds = computed(
   () => overrideHighlight.value ?? activeCandidate.value?.matched_segment?.cord_ids ?? [],
+)
+
+const bandLabel = computed(() =>
+  patternHighlight.value ? 'Patrón resaltado' : 'Segmento con mejor ajuste',
 )
 
 const selectedCord = computed(() => {
@@ -160,6 +136,7 @@ const selectedChildren = computed(() => {
 function pickQuipu(id: string) {
   quipuId.value = id
   overrideHighlight.value = null
+  patternHighlight.value = null
   selectedCordId.value = ''
   railOpen.value = false
   emit('select', id)
@@ -167,12 +144,6 @@ function pickQuipu(id: string) {
 
 function selectCord(cordId: string) {
   selectedCordId.value = cordId
-}
-
-function statusLine(cord: Cord): string {
-  return `${VALUE_STATUS_LABELS[cord.value_status] ?? cord.value_status} · color ${
-    COLOR_STATUS_LABELS[cord.color_status] ?? cord.color_status
-  }`
 }
 
 function colorLine(cord: Cord): string {
@@ -218,73 +189,75 @@ function colorLine(cord: Cord): string {
       </div>
     </aside>
 
-    <button
-      v-if="!railOpen"
-      class="viz-rail-toggle btn"
-      type="button"
-      @click="railOpen = true"
-    >
-      <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7" />
-        <path d="M9 4v16" fill="none" stroke="currentColor" stroke-width="1.7" />
-      </svg>
-      Fichas
-    </button>
-    <section class="viz-stage" :class="{ patrones: activeView === 'patrones' }">
+    <section class="viz-stage">
       <div v-if="cordIndex" class="viz-workspace">
         <QuipuWorkspace
           :cords="activeCords"
           :highlight-ids="highlightIds"
+          :band-label="bandLabel"
           :label="quipuId"
-          :compare-strips="compareStrips"
-          :compare-options="compareOptions"
+          :rail-open="railOpen"
           @select="selectCord"
           @view-change="(view: string) => (activeView = view)"
-          @add-compare="addCompare"
-          @remove-compare="removeCompare"
-        />
-        <aside v-if="selectedCord" class="viz-inspector">
-          <div class="viz-inspector-head">
-            <b>Cuerda {{ cordOrderLabel(selectedCord) }}</b>
-            <button class="qv-btn" title="Cerrar detalle" aria-label="Cerrar detalle" @click="selectedCordId = ''">
-              <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-              </svg>
-            </button>
-          </div>
-          <dl>
-            <div><dt>Valor</dt><dd>{{ selectedCord.total_value ?? 'No disponible' }}</dd></div>
-            <div><dt>Estado</dt><dd>{{ statusLine(selectedCord) }}</dd></div>
-            <div><dt>Color</dt><dd>{{ colorLine(selectedCord) }}</dd></div>
-            <div v-if="selectedParent"><dt>Depende de</dt><dd>Cuerda {{ cordOrderLabel(selectedParent) }}</dd></div>
-            <div v-if="selectedChildren.length"><dt>Subsidiarias</dt><dd>{{ selectedChildren.length }}</dd></div>
-            <div><dt>Nivel</dt><dd>{{ selectedCord.okr_level ?? 1 }}</dd></div>
-          </dl>
-        </aside>
-        <aside v-else-if="activeCandidate && activeCandidate.eligible" class="viz-inspector">
-          <div class="viz-inspector-head">
-            <b>{{ quipuId }}</b>
-            <InfoTip text="Resumen del candidato del ranking. Haz clic en cualquier cuerda para inspeccionarla." />
-          </div>
-          <dl>
-            <div v-if="activeCandidate.rank"><dt>Puesto</dt><dd>{{ activeCandidate.rank }}</dd></div>
-            <div><dt>Similitud</dt><dd>{{ percent(activeCandidate.structural_score) }}</dd></div>
-            <div><dt>Bloque</dt><dd>{{ patternLabel(activeCandidate.pattern) }}</dd></div>
-            <div><dt>Segmento</dt><dd>{{ activeCandidate.matched_segment?.start_order }}–{{ activeCandidate.matched_segment?.end_order }}</dd></div>
-            <div><dt>p ajustado</dt><dd>{{ pValue(activeCandidate.p_adjusted) }}</dd></div>
-          </dl>
-          <div class="viz-inspector-actions">
-            <button class="btn ghost" type="button" @click="emit('navigate', 'ranking')">Ver en candidatos</button>
-            <button
-              v-if="artifact.validation[quipuId]"
-              class="btn ghost"
-              type="button"
-              @click="emit('navigate', 'validation')"
-            >
-              Ver validación
-            </button>
-          </div>
-        </aside>
+          @toggle-rail="railOpen = !railOpen"
+        >
+          <template #float>
+            <PatternsPanel
+              v-if="activeView === 'patrones'"
+              class="float-card"
+              :cords="activeCords"
+              @highlight="(ids: string[] | null) => (patternHighlight = ids)"
+            />
+            <aside v-if="selectedCord" class="float-card viz-inspector">
+              <div class="viz-inspector-head">
+                <b>Cuerda {{ cordOrderLabel(selectedCord) }}</b>
+                <button class="qv-btn" title="Cerrar detalle" aria-label="Cerrar detalle" @click="selectedCordId = ''">
+                  <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+              <dl>
+                <div><dt>Valor</dt><dd>{{ selectedCord.total_value ?? 'No disponible' }}</dd></div>
+                <div class="status-cell">
+                  <dt>Estado</dt>
+                  <dd>
+                    <span>{{ valueStatusTitle(selectedCord.value_status) }}</span>
+                    <span class="status-color">{{ colorStatusTitle(selectedCord.color_status) }}</span>
+                  </dd>
+                </div>
+                <div><dt>Color</dt><dd>{{ colorLine(selectedCord) }}</dd></div>
+                <div v-if="selectedParent"><dt>Depende de</dt><dd>Cuerda {{ cordOrderLabel(selectedParent) }}</dd></div>
+                <div v-if="selectedChildren.length"><dt>Subsidiarias</dt><dd>{{ selectedChildren.length }}</dd></div>
+                <div><dt>Nivel</dt><dd>{{ selectedCord.okr_level ?? 1 }}</dd></div>
+              </dl>
+            </aside>
+            <aside v-else-if="activeCandidate && activeCandidate.eligible" class="float-card viz-inspector">
+              <div class="viz-inspector-head">
+                <b>{{ quipuId }}</b>
+                <InfoTip text="Resumen del candidato del ranking. Haz clic en cualquier cuerda para inspeccionarla." />
+              </div>
+              <dl>
+                <div v-if="activeCandidate.rank"><dt>Puesto</dt><dd>{{ activeCandidate.rank }}</dd></div>
+                <div><dt>Similitud</dt><dd>{{ percent(activeCandidate.structural_score) }}</dd></div>
+                <div><dt>Bloque</dt><dd>{{ patternLabel(activeCandidate.pattern) }}</dd></div>
+                <div><dt>Segmento</dt><dd>{{ activeCandidate.matched_segment?.start_order }}–{{ activeCandidate.matched_segment?.end_order }}</dd></div>
+                <div><dt>p ajustado</dt><dd>{{ pValue(activeCandidate.p_adjusted) }}</dd></div>
+              </dl>
+              <div class="viz-inspector-actions">
+                <button class="btn ghost" type="button" @click="emit('navigate', 'ranking')">Ver en candidatos</button>
+                <button
+                  v-if="artifact.validation[quipuId]"
+                  class="btn ghost"
+                  type="button"
+                  @click="emit('navigate', 'validation')"
+                >
+                  Ver validación
+                </button>
+              </div>
+            </aside>
+          </template>
+        </QuipuWorkspace>
       </div>
       <div v-else class="viz-loading">
         <h2>{{ loadError ? 'Falta el índice de cuerdas' : 'Cargando cuerdas…' }}</h2>

@@ -139,5 +139,6 @@ export interface VizLayers {
   valores: boolean
   nudos: boolean
   subs: boolean
+  grupos: boolean
   segmento: boolean
 }

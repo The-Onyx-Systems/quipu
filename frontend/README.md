@@ -1,6 +1,6 @@
 # Frontend
 
-Vue 3 + Vite interface for exploring the saved QuipuRank analysis. It loads
+Vue 3 + Vite interface for exploring the saved Kamayuq analysis. It loads
 `public/data/analysis.json` and never runs corpus analysis in the browser.
 
 The cord visualizer is a port of the project's reference implementation
@@ -13,13 +13,12 @@ every other view links into it instead of embedding a viewer.
 The workspace restores the reference visualizer's structure:
 
 - Views (icon controls with hover tooltips): Cuerdas (pan/zoom canvas),
-  Grupos (cards per recorded group), Patrones (floating panel over the
-  highlighted canvas: repeated values, color runs, progressions), Números
-  (digit grid with a sticky axis and per-group blocks) and Comparar
-  (stacked strips aligned by position with group bands, difference dots
-  and a delta table).
-- Layers: Colores, Valores, Nudos, Subsidiarias and Segmento, applied
-  consistently across the cord views.
+  Grupos (group outlines drawn over the same representation), Patrones
+  (floating panel over the highlighted canvas: repeated values, color
+  runs, progressions) and Números (digit grid with a sticky axis and
+  per-group blocks, with the same drag, pan and zoom as the canvas).
+- Layers: Colores, Valores, Nudos, Subsidiarias, Grupos and Segmento,
+  applied consistently across the cord views.
 - Selection outlines the whole cord — number, color and value labels
   included — and never dims the selected cord, even outside the best-fit
   segment.

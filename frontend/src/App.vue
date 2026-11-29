@@ -55,9 +55,9 @@ function navigate(target: string, quipuId?: string, highlightIds?: string[]) {
 <template>
   <div class="app-shell">
     <header class="masthead">
-      <a class="brand" href="#" aria-label="QuipuRank, volver al resumen" @click.prevent="view = 'overview'">
+      <a class="brand" href="#" aria-label="Kamayuq, volver al resumen" @click.prevent="view = 'overview'">
         <span class="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
-        <span>QuipuRank</span>
+        <span>Kamayuq</span>
       </a>
       <nav class="main-nav" aria-label="Secciones">
         <button
