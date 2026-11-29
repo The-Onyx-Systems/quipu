@@ -128,6 +128,10 @@ dt { color: var(--muted); } dd { font-family: var(--mono); text-align: end; }
 .subscore-row b { color: var(--ink); font: 10px var(--mono); }
 .explanation-list { padding-inline-start: 16px; margin: 14px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .candidate-detail .cord-sequence { height: 120px; }
+.candidate-detail .segment-table-wrap { max-width: 100%; overflow-x: auto; }
+.candidate-detail .segment-table { min-width: 460px; font-size: 9px; }
+.candidate-detail .segment-table th, .candidate-detail .segment-table td { padding: 7px 6px; }
+.candidate-detail .segment-table th { font-size: 8px; }
 .validation-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; }
 .validation-picker { display: grid; align-content: start; gap: 5px; }
 .validation-picker button { display: flex; align-items: center; gap: 12px; text-align: start; padding: 11px 13px; border: 1px solid transparent; background: transparent; cursor: pointer; font: 11px var(--mono); }

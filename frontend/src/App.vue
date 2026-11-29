@@ -41,6 +41,10 @@ const selected = computed(
 const selectedDetail = computed(() =>
   selectedId.value ? artifact.value?.details[selectedId.value] ?? null : null,
 )
+const selectedSegmentCords = computed(() => {
+  const ids = new Set(selected.value?.matched_segment?.cord_ids ?? [])
+  return selectedDetail.value?.cords.filter((cord) => ids.has(cord.cord_id)) ?? []
+})
 const selectedValidation = computed(() =>
   selectedId.value ? artifact.value?.validation[selectedId.value] ?? null : null,
 )
@@ -281,6 +285,24 @@ function select(candidate: Candidate) {
             :cords="selectedDetail.cords"
             :matched-ids="selected.matched_segment?.cord_ids"
           />
+          <h3>Cuerdas del segmento destacado</h3>
+          <div class="segment-table-wrap">
+            <table class="segment-table">
+              <thead>
+                <tr><th>Orden</th><th>Valor</th><th>Estado</th><th>Código de color</th><th>Estado</th><th>Subs.</th></tr>
+              </thead>
+              <tbody>
+                <tr v-for="cord in selectedSegmentCords" :key="cord.cord_id">
+                  <td>{{ cord.recorded_order ?? cord.record_index }}</td>
+                  <td>{{ cord.total_value ?? 'Ausente' }}</td>
+                  <td>{{ cord.value_status }}</td>
+                  <td>{{ cord.color_pattern ?? 'Ausente' }}</td>
+                  <td>{{ cord.color_status }}</td>
+                  <td>{{ cord.subsidiary_count }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </aside>
       </section>
 
