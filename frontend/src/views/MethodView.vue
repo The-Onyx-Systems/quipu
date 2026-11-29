@@ -175,8 +175,9 @@ const rankingWeightRows = [
       <figure v-if="topDetail && topCandidate" class="figure">
         <QuipuViewer :cords="topDetail.cords" :label="topCandidate.quipu_id" :height="300" />
         <figcaption>
-          Figura 2. El candidato con mejor puntuación, {{ topCandidate.quipu_id }}, con sus
-          subsidiarias. Arrastra y acerca para inspeccionar cualquier cuerda sin perder detalle.
+          Figura 2. El candidato con mejor puntuación, {{ topCandidate.quipu_id }}. En fichas
+          largas las subsidiarias se ocultan por defecto para no perder detalle; actívalas con el
+          control «Subsidiarias» y arrastra o acerca para inspeccionar cualquier cuerda.
         </figcaption>
       </figure>
     </section>
