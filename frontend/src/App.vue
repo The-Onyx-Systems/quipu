@@ -354,6 +354,10 @@ function select(candidate: Candidate) {
           <div class="weights-grid">
             <div v-for="(weight, label) in artifact.parameters.score_weights" :key="label"><span>{{ label.replace('_', ' ') }}</span><b>{{ percent(weight) }}</b></div>
           </div>
+          <h3 class="weights-title">Pesos del orden final</h3>
+          <div class="weights-grid">
+            <div v-for="(weight, label) in artifact.parameters.ranking_weights" :key="label"><span>{{ label.replace('_', ' ') }}</span><b>{{ percent(weight) }}</b></div>
+          </div>
         </div>
         <aside class="limits-panel">
           <p class="kicker">Límites de interpretación</p>
