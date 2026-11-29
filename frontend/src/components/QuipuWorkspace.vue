@@ -5,50 +5,50 @@ import CompareStrips from './CompareStrips.vue'
 import GroupsBoard from './GroupsBoard.vue'
 import NumbersGrid from './NumbersGrid.vue'
 import PatternsPanel from './PatternsPanel.vue'
+import TipButton from './TipButton.vue'
 import type { VizLayers } from '../lib/render'
 import type { Cord } from '../types'
+import type { CompareStrip } from './CompareStrips.vue'
 
 const props = withDefaults(
   defineProps<{
     cords: Cord[]
     highlightIds?: string[]
     label?: string
-    compareCords?: Cord[]
-    compareLabel?: string
+    compareStrips?: CompareStrip[]
     compareOptions?: { id: string; label: string }[]
-    compareId?: string
   }>(),
   {
     highlightIds: () => [],
     label: '',
-    compareCords: () => [],
-    compareLabel: '',
+    compareStrips: () => [],
     compareOptions: () => [],
-    compareId: '',
   },
 )
 
 const emit = defineEmits<{
   select: [cordId: string]
-  pickCompare: [quipuId: string]
+  viewChange: [view: ViewId]
+  addCompare: [quipuId: string]
+  removeCompare: [quipuId: string]
 }>()
 
 type ViewId = 'cuerdas' | 'grupos' | 'patrones' | 'numeros' | 'comparar'
 
-const VIEWS: { id: ViewId; label: string }[] = [
-  { id: 'cuerdas', label: 'Cuerdas' },
-  { id: 'grupos', label: 'Grupos' },
-  { id: 'patrones', label: 'Patrones' },
-  { id: 'numeros', label: 'Números' },
-  { id: 'comparar', label: 'Comparar' },
+const VIEWS: { id: ViewId; icon: string; label: string }[] = [
+  { id: 'cuerdas', icon: 'cuerdas', label: 'Vista de cuerdas: dibuja el quipu completo con nudos por posición decimal' },
+  { id: 'grupos', icon: 'grupos', label: 'Vista de grupos: tarjetas por grupo registrado con sumas y cobertura' },
+  { id: 'patrones', icon: 'patrones', label: 'Vista de patrones: valores repetidos, rachas de color y progresiones' },
+  { id: 'numeros', icon: 'numeros', label: 'Vista numérica: dígitos por posición decimal, como en el quipu' },
+  { id: 'comparar', icon: 'comparar', label: 'Vista comparativa: superpone fichas alineadas por posición' },
 ]
 
-const LAYER_BUTTONS: { id: keyof VizLayers; label: string; title: string }[] = [
-  { id: 'colores', label: 'Colores', title: 'Cuerdas con su código de color o en gris neutro' },
-  { id: 'valores', label: 'Valores', title: 'Mostrar el valor registrado bajo cada cuerda' },
-  { id: 'nudos', label: 'Nudos', title: 'Dibujar los nudos por posición decimal' },
-  { id: 'subs', label: 'Subsidiarias', title: 'Mostrar u ocultar cuerdas subsidiarias' },
-  { id: 'segmento', label: 'Segmento', title: 'Resaltar el segmento con mejor ajuste' },
+const LAYERS: { id: keyof VizLayers; icon: string; label: string }[] = [
+  { id: 'colores', icon: 'colores', label: 'Capa de colores: cuerda con su código o en gris neutro' },
+  { id: 'valores', icon: 'valores', label: 'Capa de valores: muestra el valor registrado bajo cada cuerda' },
+  { id: 'nudos', icon: 'nudos', label: 'Capa de nudos: dibuja los nudos por posición decimal' },
+  { id: 'subs', icon: 'subsidiarias', label: 'Capa de subsidiarias: muestra las cuerdas colgantes secundarias' },
+  { id: 'segmento', icon: 'segmento', label: 'Capa de segmento: resalta la zona con mejor ajuste' },
 ]
 
 const view = ref<ViewId>('cuerdas')
@@ -82,13 +82,12 @@ const effectiveHighlight = computed(
   () => patternHighlight.value ?? props.highlightIds ?? [],
 )
 
-const primaryCount = computed(() => {
-  let count = 0
-  for (const cord of props.cords) {
-    if (!cord.parent_cord_id && (cord.okr_level ?? 1) === 1) count += 1
-  }
-  return count
-})
+const bandLabel = computed(() =>
+  patternHighlight.value ? 'Patrón resaltado' : 'Segmento con mejor ajuste',
+)
+
+const showLayers = computed(() => view.value === 'cuerdas' || view.value === 'grupos' || view.value === 'patrones')
+const showZoom = computed(() => view.value === 'cuerdas' || view.value === 'patrones')
 
 watch(
   () => props.cords,
@@ -104,16 +103,14 @@ watch(
   },
 )
 
+watch(view, (value) => emit('viewChange', value))
+
 function zoomStep(factor: number) {
   canvasEl.value?.zoomStep(factor)
 }
 
 function fitView() {
   canvasEl.value?.fitView()
-}
-
-function actualSize() {
-  canvasEl.value?.actualSize()
 }
 
 function onPatternHighlight(ids: string[] | null) {
@@ -129,52 +126,45 @@ function onSelect(cordId: string) {
   <div class="ws" :style="{ '--ws-toolbar-h': `${toolbarHeight}px` }">
     <div ref="toolbarEl" class="ws-toolbar" role="toolbar" aria-label="Vistas y capas del visualizador">
       <div class="ws-view-switch" role="group" aria-label="Vistas">
-        <button
+        <TipButton
           v-for="item in VIEWS"
           :key="item.id"
-          class="qv-btn"
-          :class="{ on: view === item.id }"
-          type="button"
+          :icon="item.icon"
+          :text="item.label"
+          :active="view === item.id"
           @click="view = item.id"
-        >
-          {{ item.label }}
-        </button>
+        />
       </div>
-      <span class="ws-count">{{ primaryCount }} cuerdas</span>
-      <div
-        v-if="view === 'cuerdas' || view === 'grupos'"
-        class="ws-layer-switch"
-        role="group"
-        aria-label="Capas"
-      >
-        <button
-          v-for="item in LAYER_BUTTONS"
+      <span class="ws-count">{{ label }}</span>
+      <div v-if="showLayers" class="ws-layer-switch" role="group" aria-label="Capas">
+        <TipButton
+          v-for="item in LAYERS"
           :key="item.id"
-          class="qv-btn"
-          :class="{ on: layers[item.id] }"
-          type="button"
-          :title="item.title"
+          :icon="item.icon"
+          :text="item.label"
+          :active="layers[item.id]"
           @click="layers[item.id] = !layers[item.id]"
-        >
-          {{ item.label }}
-        </button>
+        />
       </div>
-      <div v-if="view === 'cuerdas'" class="ws-zoom-switch" role="group" aria-label="Zoom">
-        <button class="qv-btn" title="Reducir" aria-label="Reducir" @click="zoomStep(1 / 1.3)">−</button>
-        <button class="qv-btn" title="Ampliar" aria-label="Ampliar" @click="zoomStep(1.3)">+</button>
-        <button class="qv-btn" title="Ajustar todo el quipu a la pantalla" @click="fitView">Ajustar</button>
-        <button class="qv-btn" title="Tamaño real sin mover la posición actual" @click="actualSize">1:1</button>
+      <div v-if="showZoom" class="ws-zoom-switch" role="group" aria-label="Zoom">
+        <TipButton icon="reducir" text="Reducir" @click="zoomStep(1 / 1.3)" />
+        <TipButton icon="ampliar" text="Ampliar" @click="zoomStep(1.3)" />
+        <TipButton icon="ajustar" text="Ajustar todo el quipu a la pantalla" @click="fitView" />
+        <button class="qv-btn" type="button" title="Tamaño real sin mover la posición actual" @click="canvasEl?.actualSize()">
+          1:1
+        </button>
       </div>
     </div>
 
     <CordsCanvas
-      v-if="view === 'cuerdas'"
+      v-if="view === 'cuerdas' || view === 'patrones'"
       ref="canvasEl"
       :cords="cords"
       :highlight-ids="effectiveHighlight"
       :layers="layers"
       :label="label"
       :top-inset="toolbarHeight"
+      :band-label="bandLabel"
       @select="onSelect"
     />
     <GroupsBoard
@@ -184,11 +174,6 @@ function onSelect(cordId: string) {
       :layers="layers"
       @select="onSelect"
     />
-    <PatternsPanel
-      v-else-if="view === 'patrones'"
-      :cords="cords"
-      @highlight="onPatternHighlight"
-    />
     <NumbersGrid
       v-else-if="view === 'numeros'"
       :cords="cords"
@@ -197,14 +182,18 @@ function onSelect(cordId: string) {
     />
     <CompareStrips
       v-else
-      :cords-a="cords"
-      :label-a="label"
-      :cords-b="compareCords"
-      :label-b="compareLabel"
+      :strips="compareStrips"
       :compare-options="compareOptions"
-      :compare-id="compareId"
       @select="onSelect"
-      @pick-compare="(id: string) => emit('pickCompare', id)"
+      @add-compare="(id: string) => emit('addCompare', id)"
+      @remove-compare="(id: string) => emit('removeCompare', id)"
+    />
+
+    <PatternsPanel
+      v-if="view === 'patrones'"
+      class="patterns-float"
+      :cords="cords"
+      @highlight="onPatternHighlight"
     />
   </div>
 </template>

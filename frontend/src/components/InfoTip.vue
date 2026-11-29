@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, toRef } from 'vue'
+import { useFixedTip } from '../lib/useFixedTip'
 
 const props = withDefaults(
   defineProps<{
@@ -10,60 +11,7 @@ const props = withDefaults(
   { placement: 'top' },
 )
 
-const POP_WIDTH = 250
-const MARGIN = 8
-
-const anchorEl = ref<HTMLElement | null>(null)
-const open = ref(false)
-const popStyle = ref<Record<string, string>>({})
-
-/**
- * The tooltip is rendered with position: fixed so it can extend beyond
- * tables, panels and sticky headers without being clipped, and it stays
- * above every other interface element. It exists in the DOM only while
- * hovered or focused.
- */
-function place() {
-  const anchor = anchorEl.value
-  if (!anchor) return
-  const rect = anchor.getBoundingClientRect()
-  const viewportWidth = window.innerWidth
-  const viewportHeight = window.innerHeight
-  const left = Math.min(
-    Math.max(rect.left + rect.width / 2 - POP_WIDTH / 2, MARGIN),
-    Math.max(MARGIN, viewportWidth - POP_WIDTH - MARGIN),
-  )
-  if (props.placement === 'below') {
-    popStyle.value = { left: `${left}px`, top: `${rect.bottom + 9}px` }
-  } else {
-    popStyle.value = {
-      left: `${left}px`,
-      bottom: `${Math.max(MARGIN, viewportHeight - rect.top + 9)}px`,
-    }
-  }
-}
-
-function show() {
-  place()
-  open.value = true
-  document.addEventListener('scroll', hide, { capture: true, passive: true })
-  document.addEventListener('pointerdown', onPointerDown, true)
-}
-
-function hide() {
-  open.value = false
-  document.removeEventListener('scroll', hide, { capture: true })
-  document.removeEventListener('pointerdown', onPointerDown, true)
-}
-
-function onPointerDown(event: PointerEvent) {
-  if (anchorEl.value && !anchorEl.value.contains(event.target as Node)) hide()
-}
-
-onBeforeUnmount(() => {
-  document.removeEventListener('scroll', hide, { capture: true })
-  document.removeEventListener('pointerdown', onPointerDown, true)
-})
+const { anchorEl, open, popStyle, show, hide } = useFixedTip(() => props.placement)
 </script>
 
 <template>

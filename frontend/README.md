@@ -12,13 +12,19 @@ every other view links into it instead of embedding a viewer.
 
 The workspace restores the reference visualizer's structure:
 
-- Views: Cuerdas (pan/zoom canvas), Grupos (cards per recorded group),
-  Patrones (repeated values, color runs, progressions), Números (digit
-  grid per decimal position) and Comparar (two fichas side by side with
-  per-position differences).
+- Views (icon controls with hover tooltips): Cuerdas (pan/zoom canvas),
+  Grupos (cards per recorded group), Patrones (floating panel over the
+  highlighted canvas: repeated values, color runs, progressions), Números
+  (digit grid with a sticky axis and per-group blocks) and Comparar
+  (stacked strips aligned by position with group bands, difference dots
+  and a delta table).
 - Layers: Colores, Valores, Nudos, Subsidiarias and Segmento, applied
   consistently across the cord views.
-- Dense fichas hide labels that would overlap; zooming in reveals them.
+- Selection outlines the whole cord — number, color and value labels
+  included — and never dims the selected cord, even outside the best-fit
+  segment.
+- Dense fichas hide labels that would overlap; zooming in reveals them,
+  with rotated values centered on each cord's axis.
 
 Structure:
 

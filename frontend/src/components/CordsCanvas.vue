@@ -21,8 +21,9 @@ const props = withDefaults(
     layers: VizLayers
     label?: string
     topInset?: number
+    bandLabel?: string
   }>(),
-  { highlightIds: () => [], label: '', topInset: 60 },
+  { highlightIds: () => [], label: '', topInset: 60, bandLabel: 'Segmento resaltado' },
 )
 
 const emit = defineEmits<{ select: [cordId: string] }>()
@@ -85,7 +86,11 @@ const svgContent = computed(() => {
   const selected = selectedId.value
   const colored = props.layers.colores
   const isLit = (cord: Cord, parentLit: boolean) =>
-    highlight.has(cord.cord_id) || parentLit || !hasHighlight
+    selected === cord.cord_id ||
+    selected === cord.parent_cord_id ||
+    highlight.has(cord.cord_id) ||
+    parentLit ||
+    !hasHighlight
 
   let band = ''
   if (showBand) {
@@ -97,7 +102,7 @@ const svgContent = computed(() => {
       const right = Math.max(...xs) + spacing.value / 2 + 5
       band =
         `<rect x="${left}" y="${BAND_TOP}" width="${right - left}" height="${CORD_L + 74}" rx="10" class="viz-band"/>` +
-        `<text x="${left + 12}" y="${BAND_TOP + 20}" class="viz-band-label">Segmento resaltado</text>`
+        `<text x="${left + 12}" y="${BAND_TOP + 20}" class="viz-band-label">${escapeHtml(props.bandLabel)}</text>`
     }
   }
 
@@ -114,7 +119,7 @@ const svgContent = computed(() => {
     const isSel = cord.cord_id === selected
     let group = `<g class="viz-cord${lit ? '' : ' viz-dim'}${isSel ? ' viz-sel' : ''}" data-id="${cord.cord_id}">`
     if (isSel) {
-      group += `<rect x="${x - spacing.value / 2 + 2}" y="${ROPE_Y - 22}" width="${spacing.value - 4}" height="${CORD_L + 66}" rx="6" class="viz-sel-ring"/>`
+      group += `<rect x="${x - spacing.value / 2 + 2}" y="${ROPE_Y - 32}" width="${spacing.value - 4}" height="${CORD_L + 122}" rx="6" class="viz-sel-ring"/>`
     }
     group += flatCord(x, ROPE_Y, CORD_L, 4, lineColor)
     if (colored && color.stripe) {
@@ -151,7 +156,7 @@ const svgContent = computed(() => {
     if (horizontalValues.value) {
       group += `<text x="${x}" y="${ROPE_Y + CORD_L + 26}" class="viz-value">${cord.total_value ?? '—'}</text>`
     } else if (rotatedValues.value) {
-      group += `<text transform="translate(${x + 4},${ROPE_Y + CORD_L + 10}) rotate(90)" class="viz-value viz-value-rot">${cord.total_value ?? '—'}</text>`
+      group += `<text transform="translate(${x},${ROPE_Y + CORD_L + 12}) rotate(90)" class="viz-value viz-value-rot">${cord.total_value ?? '—'}</text>`
     }
     if (showCodes.value) {
       group += `<text x="${x}" y="${ROPE_Y + CORD_L + 44}" class="viz-code">${escapeHtml(color.label)}</text>`

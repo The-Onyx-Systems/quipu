@@ -26,7 +26,8 @@ const REFERENCE_ID = 'QU1001'
 
 const railOpen = ref(window.innerWidth > 900)
 const selectedCordId = ref('')
-const compareId = ref(REFERENCE_ID)
+const compareIds = ref<string[]>([REFERENCE_ID])
+const activeView = ref('cuerdas')
 
 onMounted(async () => {
   try {
@@ -103,26 +104,37 @@ const activeCords = computed(() => {
   return props.artifact.details[quipuId.value]?.cords ?? []
 })
 
-const compareCords = computed(() => {
+const compareStrips = computed(() => {
   if (!cordIndex.value) return []
-  if (compareId.value === REFERENCE_ID) return cordIndex.value.reference.cords
-  return cordIndex.value.quipus.find((item) => item.quipu_id === compareId.value)?.cords ?? []
+  const strips = [{ id: quipuId.value, label: quipuId.value, cords: activeCords.value }]
+  for (const id of compareIds.value) {
+    if (id === quipuId.value) continue
+    const cords =
+      id === REFERENCE_ID
+        ? cordIndex.value.reference.cords
+        : cordIndex.value.quipus.find((item) => item.quipu_id === id)?.cords ?? []
+    strips.push({ id, label: id, cords })
+  }
+  return strips
 })
 
 const compareOptions = computed(() => {
   if (!cordIndex.value) return []
-  return [
-    { id: REFERENCE_ID, label: 'QU1001 · referencia moderna' },
-    ...cordIndex.value.quipus.map((entry) => ({
-      id: entry.quipu_id,
-      label: entry.alias ? `${entry.quipu_id} · ${entry.alias}` : entry.quipu_id,
-    })),
-  ]
+  return cordIndex.value.quipus.map((entry) => ({
+    id: entry.quipu_id,
+    label: entry.alias ? `${entry.quipu_id} · ${entry.alias}` : entry.quipu_id,
+  }))
 })
 
-const activeCompareLabel = computed(
-  () => compareOptions.value.find((option) => option.id === compareId.value)?.label ?? compareId.value,
-)
+function addCompare(id: string) {
+  if (!compareIds.value.includes(id) && compareIds.value.length < 3) {
+    compareIds.value = [...compareIds.value, id]
+  }
+}
+
+function removeCompare(id: string) {
+  compareIds.value = compareIds.value.filter((item) => item !== id)
+}
 
 const activeCandidate = computed(() => candidatesById.value.get(quipuId.value) ?? null)
 
@@ -177,7 +189,11 @@ function colorLine(cord: Cord): string {
           <span class="sr-only">Buscar ficha por código o nombre</span>
           <input v-model="query" type="search" placeholder="Buscar ficha" />
         </label>
-        <button class="qv-btn" :class="{ on: railOpen }" title="Cerrar lista" @click="railOpen = false">✕</button>
+        <button class="qv-btn" title="Cerrar lista" aria-label="Cerrar lista de fichas" @click="railOpen = false">
+          <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
       <div class="viz-list">
         <button
@@ -208,25 +224,33 @@ function colorLine(cord: Cord): string {
       type="button"
       @click="railOpen = true"
     >
+      <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7" />
+        <path d="M9 4v16" fill="none" stroke="currentColor" stroke-width="1.7" />
+      </svg>
       Fichas
     </button>
-    <section class="viz-stage">
+    <section class="viz-stage" :class="{ patrones: activeView === 'patrones' }">
       <div v-if="cordIndex" class="viz-workspace">
         <QuipuWorkspace
           :cords="activeCords"
           :highlight-ids="highlightIds"
           :label="quipuId"
-          :compare-cords="compareCords"
-          :compare-label="activeCompareLabel"
+          :compare-strips="compareStrips"
           :compare-options="compareOptions"
-          :compare-id="compareId"
           @select="selectCord"
-          @pick-compare="(id: string) => (compareId = id)"
+          @view-change="(view: string) => (activeView = view)"
+          @add-compare="addCompare"
+          @remove-compare="removeCompare"
         />
         <aside v-if="selectedCord" class="viz-inspector">
           <div class="viz-inspector-head">
             <b>Cuerda {{ cordOrderLabel(selectedCord) }}</b>
-            <button class="qv-btn" title="Cerrar detalle" @click="selectedCordId = ''">✕</button>
+            <button class="qv-btn" title="Cerrar detalle" aria-label="Cerrar detalle" @click="selectedCordId = ''">
+              <svg class="viz-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
           <dl>
             <div><dt>Valor</dt><dd>{{ selectedCord.total_value ?? 'No disponible' }}</dd></div>
