@@ -226,8 +226,8 @@ const rankingWeightRows = [
             <td>Numérica</td>
             <td>
               Error relativo de cada subtotal frente al esperado, transformado con
-              <code>exp(−5·|obs−esp|/esp)</code>.
-              <InfoTip text="El factor 5 y el denominador esperado son hiperparámetros declarados: controlan cuán rápido decae la puntuación ante discrepancias." />
+              <code>exp(−5·|obs−esp|/máx(|esp|,1))</code>.
+              <InfoTip text="El factor 5 y el denominador son hiperparámetros declarados: controlan cuán rápido decae la puntuación ante discrepancias y protegen el caso de subtotales esperados muy pequeños." />
             </td>
           </tr>
           <tr>
