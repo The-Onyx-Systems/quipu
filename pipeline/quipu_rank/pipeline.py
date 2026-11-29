@@ -104,8 +104,6 @@ def read_corpus(path: Path) -> tuple[list[SequenceData], dict[str, Any]]:
                 cord["cord_id"],
             )
         )
-        if not primary:
-            continue
 
         sequences.append(
             SequenceData(
@@ -341,6 +339,43 @@ def score_sequence(
     return best
 
 
+def cord_record(cord: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "cord_id": cord["cord_id"],
+        "recorded_order": cord["recorded_order"],
+        "record_index": cord["record_index"],
+        "total_value": cord["total_value"],
+        "color_pattern": cord["color_pattern"],
+        "value_status": cord["value_status"],
+        "color_status": cord["color_status"],
+        "okr_level": cord["okr_level"],
+        "parent_cord_id": cord["parent_cord_id"],
+    }
+
+
+def build_cord_index(
+    sequences: list[SequenceData],
+    reference_cords: list[dict[str, Any]],
+    dataset_version: str,
+) -> dict[str, Any]:
+    return {
+        "schema_version": "1.0",
+        "dataset_version": dataset_version,
+        "reference": {
+            "quipu_id": "QU1001",
+            "cords": [cord_record(cord) for cord in reference_cords],
+        },
+        "quipus": [
+            {
+                "quipu_id": sequence.quipu_id,
+                "alias": sequence.alias,
+                "cords": [cord_record(cord) for cord in sequence.all_cords],
+            }
+            for sequence in sequences
+        ],
+    }
+
+
 def read_reference_cords(path: Path) -> list[dict[str, Any]]:
     with sqlite3.connect(path) as connection:
         connection.row_factory = sqlite3.Row
@@ -545,7 +580,8 @@ def analyze(
             else None
         )
 
-    return {
+    reference_cords = read_reference_cords(reference_path)
+    artifact = {
         "schema_version": "1.0",
         "dataset_version": profile["dataset_version"],
         "run_id": f"{profile['source_sha256'][:10]}-{seed}-{permutations}",
@@ -578,7 +614,7 @@ def analyze(
         },
         "huanuco_reference": {
             "reference_id": "QU1001",
-            "cords": read_reference_cords(reference_path),
+            "cords": reference_cords,
             "blocks": {
                 name: {
                     "groups": model["orders"],
@@ -610,6 +646,12 @@ def analyze(
             for quipu_id, values in top_nulls.items()
         },
     }
+    cord_index = build_cord_index(
+        sequences,
+        reference_cords,
+        profile["dataset_version"],
+    )
+    return artifact, cord_index
 
 
 def main() -> None:
@@ -632,11 +674,21 @@ def main() -> None:
         type=Path,
         default=Path("frontend/public/data/analysis.json"),
     )
+    parser.add_argument(
+        "--cords-output",
+        type=Path,
+        default=Path("artifacts/cords.json"),
+    )
+    parser.add_argument(
+        "--cords-public-copy",
+        type=Path,
+        default=Path("frontend/public/data/cords.json"),
+    )
     args = parser.parse_args()
 
     if args.permutations < 1:
         parser.error("--permutations must be a positive integer")
-    output = analyze(args.corpus, args.reference, args.permutations, args.seed)
+    output, cord_index = analyze(args.corpus, args.reference, args.permutations, args.seed)
     revision = git_revision()
     if revision:
         output["source"]["git_revision"] = revision
@@ -644,6 +696,11 @@ def main() -> None:
     for destination in (args.output, args.public_copy):
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(text, encoding="utf-8")
+        print(f"Wrote {destination} ({destination.stat().st_size:,} bytes)")
+    cords_text = json.dumps(cord_index, ensure_ascii=False, separators=(",", ":")) + "\n"
+    for destination in (args.cords_output, args.cords_public_copy):
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(cords_text, encoding="utf-8")
         print(f"Wrote {destination} ({destination.stat().st_size:,} bytes)")
     print(
         f"Analyzed {output['summary']['quipu_count']} quipus; "

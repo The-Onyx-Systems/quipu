@@ -5,14 +5,16 @@ import MethodView from './views/MethodView.vue'
 import OverviewView from './views/OverviewView.vue'
 import RankingView from './views/RankingView.vue'
 import ValidationView from './views/ValidationView.vue'
+import VisualizerView from './views/VisualizerView.vue'
 import type { AnalysisArtifact } from './types'
 
-type View = 'overview' | 'ranking' | 'validation' | 'method'
+type View = 'overview' | 'ranking' | 'validation' | 'visualizer' | 'method'
 
 const views: { id: View; label: string }[] = [
   { id: 'overview', label: 'Resumen' },
   { id: 'ranking', label: 'Candidatos' },
   { id: 'validation', label: 'Validación' },
+  { id: 'visualizer', label: 'Explorar' },
   { id: 'method', label: 'Método' },
 ]
 
@@ -20,6 +22,7 @@ const view = ref<View>('overview')
 const artifact = ref<AnalysisArtifact | null>(null)
 const loadError = ref('')
 const selectedId = ref('')
+const visualizerId = ref('')
 
 onMounted(async () => {
   try {
@@ -35,22 +38,11 @@ function selectCandidate(quipuId: string) {
   selectedId.value = quipuId
 }
 
-function navigate(target: string) {
-  if (views.some((item) => item.id === target)) view.value = target as View
+function navigate(target: string, quipuId?: string) {
+  if (!views.some((item) => item.id === target)) return
+  if (target === 'visualizer' && quipuId) visualizerId.value = quipuId
+  view.value = target as View
 }
-
-const activeView = computed(() => {
-  switch (view.value) {
-    case 'ranking':
-      return RankingView
-    case 'validation':
-      return ValidationView
-    case 'method':
-      return MethodView
-    default:
-      return OverviewView
-  }
-})
 </script>
 
 <template>
@@ -74,7 +66,7 @@ const activeView = computed(() => {
       </nav>
     </header>
 
-    <main v-if="artifact" class="page">
+    <main v-if="artifact" class="page" :class="{ flush: view === 'visualizer' }">
       <OverviewView
         v-if="view === 'overview'"
         :artifact="artifact"
@@ -94,8 +86,16 @@ const activeView = computed(() => {
         :artifact="artifact"
         :selected-id="selectedId"
         @select="selectCandidate"
+        @navigate="navigate"
       />
-      <MethodView v-else :artifact="artifact" />
+      <VisualizerView
+        v-else-if="view === 'visualizer'"
+        :artifact="artifact"
+        :target-id="visualizerId"
+        @select="selectCandidate"
+        @navigate="navigate"
+      />
+      <MethodView v-else :artifact="artifact" @navigate="navigate" />
     </main>
 
     <main v-else class="setup-screen">

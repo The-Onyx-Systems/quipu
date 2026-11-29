@@ -12,7 +12,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [quipuId: string]
-  navigate: [view: 'validation' | 'method']
+  navigate: [view: string, quipuId?: string]
 }>()
 
 const query = ref('')
@@ -181,6 +181,9 @@ function childCount(cord: Cord): number {
           <li v-for="line in selected.explanation" :key="line">{{ line }}</li>
         </ul>
         <div class="detail-actions">
+          <button class="btn ghost" type="button" @click="emit('navigate', 'visualizer', selected.quipu_id)">
+            Abrir en el visualizador
+          </button>
           <button class="btn ghost" type="button" @click="emit('navigate', 'validation')">
             Ver validación
           </button>

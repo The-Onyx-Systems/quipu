@@ -12,7 +12,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [quipuId: string]
-  navigate: [view: 'ranking' | 'validation' | 'method']
+  navigate: [view: string, quipuId?: string]
 }>()
 
 const candidates = computed(() => props.artifact.ranking)
@@ -107,10 +107,20 @@ const selectedDetail = computed(() =>
         <section>
           <div class="section-head">
             <h2>{{ selected?.quipu_id ?? 'Candidato' }}</h2>
-            <span v-if="selected" class="section-meta">
-              {{ patternLabel(selected.pattern) }} · segmento
-              {{ selected.matched_segment?.start_order }}–{{ selected.matched_segment?.end_order }}
-            </span>
+            <div class="section-actions">
+              <span v-if="selected" class="section-meta">
+                {{ patternLabel(selected.pattern) }} · segmento
+                {{ selected.matched_segment?.start_order }}–{{ selected.matched_segment?.end_order }}
+              </span>
+              <button
+                v-if="selected"
+                class="btn ghost"
+                type="button"
+                @click="emit('navigate', 'visualizer', selected.quipu_id)"
+              >
+                Abrir en el visualizador
+              </button>
+            </div>
           </div>
           <QuipuViewer
             v-if="selectedDetail"

@@ -86,3 +86,16 @@ export interface AnalysisArtifact {
     { observed_score: number; null_distribution: number[]; permutations: number }
   >
 }
+
+export interface CordIndexEntry {
+  quipu_id: string
+  alias: string | null
+  cords: Cord[]
+}
+
+export interface CordIndex {
+  schema_version: string
+  dataset_version: string
+  reference: { quipu_id: string; cords: Cord[] }
+  quipus: CordIndexEntry[]
+}

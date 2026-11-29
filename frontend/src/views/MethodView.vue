@@ -11,6 +11,8 @@ const props = defineProps<{
   artifact: AnalysisArtifact
 }>()
 
+const emit = defineEmits<{ navigate: [view: string, quipuId?: string] }>()
+
 const referenceCords = computed(() => props.artifact.huanuco_reference.cords ?? [])
 
 function referenceBlockIds(orders: number[]): string[] {
@@ -178,6 +180,10 @@ const rankingWeightRows = [
           Figura 2. El candidato con mejor puntuación, {{ topCandidate.quipu_id }}. En fichas
           largas las subsidiarias se ocultan por defecto para no perder detalle; actívalas con el
           control «Subsidiarias» y arrastra o acerca para inspeccionar cualquier cuerda.
+          <a
+            href="#"
+            @click.prevent="emit('navigate', 'visualizer', topCandidate.quipu_id)"
+          >Abrir esta ficha en el visualizador</a>.
         </figcaption>
       </figure>
     </section>

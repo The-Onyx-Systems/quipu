@@ -11,7 +11,10 @@ const props = defineProps<{
   selectedId: string
 }>()
 
-const emit = defineEmits<{ select: [quipuId: string] }>()
+const emit = defineEmits<{
+  select: [quipuId: string]
+  navigate: [view: string, quipuId?: string]
+}>()
 
 const validationIds = computed(() => Object.keys(props.artifact.validation))
 const activeId = ref('')
@@ -69,6 +72,11 @@ const detail = computed(() =>
 
       <section v-if="candidate && validation" class="val-main">
         <h2>{{ candidate.quipu_id }} · {{ validation.permutations.toLocaleString('es') }} permutaciones</h2>
+        <div class="val-actions">
+          <button class="btn ghost" type="button" @click="emit('navigate', 'visualizer', activeId)">
+            Abrir en el visualizador
+          </button>
+        </div>
         <p class="val-copy">
           Cada permutación mueve cuerdas principales completas, con sus subsidiarias y todos sus
           atributos, dentro de la misma ficha. Nunca se mezclan cuerdas entre quipus.

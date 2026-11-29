@@ -8,7 +8,8 @@ establish historical equivalence.
 The project has two parts:
 
 - `frontend/`: Vue 3 + Vite research interface. It loads persisted JSON
-  artifacts and does not calculate rankings in the browser.
+  artifacts and never runs corpus analysis in the browser. The dedicated
+  Explorar tab is a full-viewport cord workspace over the same data.
 - `pipeline/`: Python analysis package managed with `uv`. It profiles the
   local SQLite corpus, searches model-shaped segments, validates ordering
   with within-quipu permutations, and exports machine-readable results.
@@ -54,10 +55,12 @@ uv sync
 uv run quipu-rank --permutations 1000 --seed 42
 ```
 
-The pipeline writes the canonical output to `artifacts/analysis.json` and a
-frontend copy to `frontend/public/data/analysis.json`. Override source paths
-or output locations with `--corpus`, `--reference`, `--output`, and
-`--public-copy`. `--permutations` and `--seed` control reproducibility.
+The pipeline writes the canonical output to `artifacts/analysis.json`, a
+cord index for every ficha in the corpus to `artifacts/cords.json`, and
+frontend copies under `frontend/public/data/`. Override source paths or
+output locations with `--corpus`, `--reference`, `--output`,
+`--public-copy`, `--cords-output`, and `--cords-public-copy`.
+`--permutations` and `--seed` control reproducibility.
 
 Run the web interface:
 
@@ -82,7 +85,8 @@ Create a static production build with `npm run build`.
 4. Runs the same complete search on every within-quipu permutation and
    computes empirical p-values and Benjamini–Hochberg adjusted values.
 5. Writes a ranking, explanations, top-candidate cord sequences, and null
-   distributions for the first six candidates as JSON.
+   distributions for the first six candidates as JSON, plus a cord index
+   (`cords.json`, about 10 MB) covering all 600 fichas for the explorer.
 
 The configured eligibility rule requires at least 16 primary cords and
 80% value coverage. The initial scoring weights and the search rules are

@@ -10,10 +10,16 @@ their textual labels, subsidiary branches, zoom, pan and cord tooltips.
 
 Structure:
 
-- `src/views/` — Overview, Ranking, Validation and the paper-like Method view
-- `src/components/` — viewer, null-distribution plot, tooltips, code blocks
+- `src/views/` — Overview, Ranking, Validation, the full-viewport
+  Visualizer workspace, and the paper-like Method view
+- `src/components/` — embedded viewer, workspace, null-distribution plot,
+  tooltips, code blocks
 - `src/lib/` — quipu rendering primitives and formatting helpers
 - `src/api/analysis.ts` — single loading boundary, ready for a future HTTP backend
+
+The Explorar tab fetches `public/data/cords.json` (the full cord index)
+lazily on first open, so the other views never download it. Every quipu in
+the corpus can be selected there, plus the QU1001 reference.
 
 From the repository root:
 
