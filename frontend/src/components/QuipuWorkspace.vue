@@ -78,7 +78,7 @@ const svgContent = computed(() => {
       const right = Math.max(...xs) + spacing.value / 2 + 4
       band =
         `<rect x="${left}" y="${ROPE_Y - 28}" width="${right - left}" height="${CORD_L + 66}" rx="10" class="viz-band"/>` +
-        `<text x="${left + 10}" y="${ROPE_Y - 12}" class="viz-band-label">Segmento con mejor ajuste</text>`
+        `<text x="${left + 10}" y="${ROPE_Y - 12}" class="viz-band-label">Segmento resaltado</text>`
     }
   }
 

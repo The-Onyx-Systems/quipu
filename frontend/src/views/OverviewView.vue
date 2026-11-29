@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import InfoTip from '../components/InfoTip.vue'
-import QuipuViewer from '../components/QuipuViewer.vue'
 import { patternLabel, percent, pValue } from '../lib/format'
 import type { AnalysisArtifact } from '../types'
 
@@ -21,9 +20,6 @@ const fifth = computed(() => candidates.value[4] ?? null)
 const sixth = computed(() => candidates.value[5] ?? null)
 const selected = computed(
   () => candidates.value.find((item) => item.quipu_id === props.selectedId) ?? null,
-)
-const selectedDetail = computed(() =>
-  props.selectedId ? props.artifact.details[props.selectedId] ?? null : null,
 )
 </script>
 
@@ -104,35 +100,22 @@ const selectedDetail = computed(() =>
           </div>
         </section>
 
-        <section>
-          <div class="section-head">
-            <h2>{{ selected?.quipu_id ?? 'Candidato' }}</h2>
-            <div class="section-actions">
-              <span v-if="selected" class="section-meta">
-                {{ patternLabel(selected.pattern) }} · segmento
-                {{ selected.matched_segment?.start_order }}–{{ selected.matched_segment?.end_order }}
-              </span>
-              <button
-                v-if="selected"
-                class="btn ghost"
-                type="button"
-                @click="emit('navigate', 'visualizer', selected.quipu_id)"
-              >
-                Abrir en el visualizador
-              </button>
-            </div>
+        <section v-if="selected" class="viz-cta">
+          <div class="viz-cta-copy">
+            <h2>{{ selected.quipu_id }}</h2>
+            <p>
+              {{ patternLabel(selected.pattern) }} · segmento con mejor ajuste entre las cuerdas
+              {{ selected.matched_segment?.start_order }} y {{ selected.matched_segment?.end_order }}
+              · {{ selected.primary_cord_count }} cuerdas principales
+            </p>
           </div>
-          <QuipuViewer
-            v-if="selectedDetail"
-            :cords="selectedDetail.cords"
-            :highlight-ids="selected?.matched_segment?.cord_ids ?? []"
-            :label="selected?.quipu_id ?? ''"
-            :height="340"
-          />
-          <p class="viewer-note">
-            Arrastra para desplazarte y usa los controles para acercar. Cada cuerda puede
-            inspeccionarse con el puntero; el sombreado marca el segmento con mejor ajuste.
-          </p>
+          <button
+            class="btn primary"
+            type="button"
+            @click="emit('navigate', 'visualizer', selected.quipu_id)"
+          >
+            Abrir en el visualizador
+          </button>
         </section>
       </section>
 

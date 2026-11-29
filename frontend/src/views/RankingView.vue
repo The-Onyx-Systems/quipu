@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import InfoTip from '../components/InfoTip.vue'
-import QuipuViewer from '../components/QuipuViewer.vue'
 import { colorStatusLabel, cordOrderLabel, patternLabel, percent, pValue, valueStatusLabel } from '../lib/format'
 import type { AnalysisArtifact, Cord } from '../types'
 
@@ -138,15 +137,6 @@ function childCount(cord: Cord): number {
           <b>{{ percent(item.value) }}</b>
         </div>
 
-        <h3>Secuencia</h3>
-        <QuipuViewer
-          v-if="selectedDetail"
-          :cords="selectedDetail.cords"
-          :highlight-ids="selected.matched_segment?.cord_ids ?? []"
-          :label="selected.quipu_id"
-          :height="280"
-        />
-
         <h3>Cuerdas del segmento</h3>
         <div class="table-scroll tight">
           <table>
@@ -175,6 +165,13 @@ function childCount(cord: Cord): number {
             </tbody>
           </table>
         </div>
+        <button
+          class="text-link"
+          type="button"
+          @click="emit('navigate', 'visualizer', selected.quipu_id)"
+        >
+          Ver esta secuencia en el visualizador
+        </button>
 
         <h3>Lectura</h3>
         <ul class="explanation-list">

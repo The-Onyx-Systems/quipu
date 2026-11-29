@@ -76,6 +76,10 @@ h3 { margin: 26px 0 10px; font-size: 16px; font-weight: 600; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); font-size: 15px; font-weight: 500; }
 .btn:hover { border-color: var(--sea); color: var(--sea); }
 .btn.ghost { background: none; }
+.btn.primary { background: var(--sea); border-color: var(--sea); color: #f4f8f7; }
+.btn.primary:hover { background: #1e5163; border-color: #1e5163; color: #ffffff; }
+.text-link { border: 0; background: none; padding: 6px 2px; margin-top: 10px; color: var(--sea); font-size: 14px; }
+.text-link:hover { text-decoration: underline; }
 
 /* ---------- overview ---------- */
 .overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 36px; align-items: start; }
@@ -103,7 +107,9 @@ h3 { margin: 26px 0 10px; font-size: 16px; font-weight: 600; }
 .boundary-row span { font: 500 15px var(--mono); }
 .boundary-row b { font: 500 16px var(--mono); color: var(--sea); }
 .boundary-row small { color: var(--muted); }
-.viewer-note { margin: 10px 0 0; color: var(--faint); font-size: 13.5px; }
+.viz-cta { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 22px 26px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.viz-cta-copy h2 { margin: 0 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -0.02em; }
+.viz-cta-copy p { margin: 0; color: var(--muted); font-size: 14.5px; max-width: 52ch; }
 .ov-side { display: grid; gap: 20px; position: sticky; top: 88px; }
 .panel { padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .panel.accent { background: var(--sea-soft); border-color: #cfdfe3; }
@@ -122,21 +128,12 @@ h3 { margin: 26px 0 10px; font-size: 16px; font-weight: 600; }
 .metric-pair span { display: block; font-size: 13px; color: var(--muted); }
 .metric-pair b { font: 500 16px var(--mono); }
 
-/* ---------- quipu viewer (embedded) + shared cord classes ---------- */
-.qv { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.qv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.qv-title { font: 500 14px var(--mono); }
-.qv-tools { display: flex; align-items: center; gap: 6px; }
-.qv-count { color: var(--faint); font-size: 13px; margin-inline-end: 6px; }
+/* ---------- quipu cord classes (shared by the workspace) ---------- */
 .qv-btn { min-width: 30px; height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); font-size: 13.5px; color: var(--muted); }
 .qv-btn:hover { border-color: var(--sea); color: var(--sea); }
 .qv-btn.on { background: var(--sea-soft); border-color: var(--sea); color: var(--sea); }
 .qv-zoom { min-width: 44px; text-align: center; font: 500 13px var(--mono); color: var(--faint); }
-.qv-scroll { position: relative; overflow: auto; background: #fdfcf9; cursor: grab; user-select: none; touch-action: pan-x pan-y; }
-.qv svg { display: block; }
-.qv-scroll:active { cursor: grabbing; }
-.qv-empty { padding: 24px; color: var(--faint); font-size: 14px; }
-.qv-cord, .viz-cord { cursor: pointer; }
+.viz-cord { cursor: pointer; }
 .viz-dim { opacity: 0.28; }
 .viz-band { fill: rgba(40, 100, 122, 0.07); stroke: rgba(40, 100, 122, 0.35); stroke-dasharray: 4 4; }
 .viz-band-label { fill: var(--sea); font: 600 11px var(--mono); }
@@ -275,6 +272,10 @@ tbody tr:last-child td { border-bottom: 0; }
 .formula sub { font-size: 11px; }
 .figure { margin: 24px 0; }
 .figure figcaption, .code-block figcaption { margin-top: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.6; max-width: 70ch; }
+.method-link-card { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.method-link-card .method-link-copy b { display: block; margin-bottom: 6px; font-size: 15px; }
+.method-link-card .method-link-copy p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; max-width: 64ch; }
+.method-link-card .btn { align-self: flex-start; }
 .figure-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .code-block { margin: 22px 0; }
 .code-block pre { margin: 0; padding: 16px 18px; overflow-x: auto; border-radius: 8px; background: #22333a; }

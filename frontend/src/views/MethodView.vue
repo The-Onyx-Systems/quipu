@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import CodeBlock from '../components/CodeBlock.vue'
 import InfoTip from '../components/InfoTip.vue'
 import NullPlot from '../components/NullPlot.vue'
-import QuipuViewer from '../components/QuipuViewer.vue'
 import { percent } from '../lib/format'
 import type { AnalysisArtifact, Cord } from '../types'
 
@@ -11,7 +10,7 @@ const props = defineProps<{
   artifact: AnalysisArtifact
 }>()
 
-const emit = defineEmits<{ navigate: [view: string, quipuId?: string] }>()
+const emit = defineEmits<{ navigate: [view: string, quipuId?: string, highlightIds?: string[]] }>()
 
 const referenceCords = computed(() => props.artifact.huanuco_reference.cords ?? [])
 
@@ -30,9 +29,6 @@ const stateIds = computed(() => referenceBlockIds([1, 2, 3, 4, 5, 6, 25]))
 const localIds = computed(() => referenceBlockIds([7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 26]))
 
 const topCandidate = computed(() => props.artifact.ranking[0] ?? null)
-const topDetail = computed(() =>
-  topCandidate.value ? props.artifact.details[topCandidate.value.quipu_id] ?? null : null,
-)
 const topValidation = computed(() =>
   topCandidate.value ? props.artifact.validation[topCandidate.value.quipu_id] ?? null : null,
 )
@@ -150,14 +146,23 @@ const rankingWeightRows = [
         La ficha moderna QU1001 se carga desde la base de Huánuco y queda excluida de la búsqueda:
         es la referencia, no una candidata.
       </p>
-      <figure class="figure">
-        <QuipuViewer :cords="referenceCords" label="QU1001 · referencia moderna" :height="300" />
-        <figcaption>
-          Figura 1. La ficha de referencia. Las cuerdas 3 y 4 arrastran subsidiarias (3.1 y 4.1);
-          los nudos se dibujan por posición decimal: unidades abajo, decenas, centenas y millares
-          hacia arriba. Los códigos de color se muestran tal como están registrados.
-        </figcaption>
-      </figure>
+      <div class="method-link-card">
+        <div class="method-link-copy">
+          <b>Figura 1 · La ficha de referencia</b>
+          <p>
+            QU1001 organiza 28 cuerdas; las cuerdas 3 y 4 arrastran subsidiarias (3.1 y 4.1) y los
+            nudos se dibujan por posición decimal: unidades abajo, decenas, centenas y millares
+            hacia arriba. Los códigos de color se muestran tal como están registrados.
+          </p>
+        </div>
+        <button
+          class="btn ghost"
+          type="button"
+          @click="emit('navigate', 'visualizer', 'QU1001')"
+        >
+          Abrir la referencia en el visualizador
+        </button>
+      </div>
     </section>
 
     <section id="m-unidades" class="paper-section">
@@ -174,18 +179,24 @@ const rankingWeightRows = [
         física. Los huecos y repeticiones se conservan tal cual y se documentan; el espaciado
         ilustrativo del modelo no se usa como medida arqueológica.
       </p>
-      <figure v-if="topDetail && topCandidate" class="figure">
-        <QuipuViewer :cords="topDetail.cords" :label="topCandidate.quipu_id" :height="300" />
-        <figcaption>
-          Figura 2. El candidato con mejor puntuación, {{ topCandidate.quipu_id }}. En fichas
-          largas las subsidiarias se ocultan por defecto para no perder detalle; actívalas con el
-          control «Subsidiarias» y arrastra o acerca para inspeccionar cualquier cuerda.
-          <a
-            href="#"
-            @click.prevent="emit('navigate', 'visualizer', topCandidate.quipu_id)"
-          >Abrir esta ficha en el visualizador</a>.
-        </figcaption>
-      </figure>
+      <div v-if="topCandidate" class="method-link-card">
+        <div class="method-link-copy">
+          <b>Figura 2 · El candidato con mejor puntuación, {{ topCandidate.quipu_id }}</b>
+          <p>
+            Ábrelo en el visualizador para inspeccionar sus subsidiarias y su secuencia completa.
+            En fichas largas las subsidiarias se ocultan por defecto para no perder detalle;
+            actívalas con el control «Subsidiarias» y arrastra o acerca para examinar cualquier
+            cuerda.
+          </p>
+        </div>
+        <button
+          class="btn ghost"
+          type="button"
+          @click="emit('navigate', 'visualizer', topCandidate.quipu_id)"
+        >
+          Abrir {{ topCandidate.quipu_id }} en el visualizador
+        </button>
+      </div>
     </section>
 
     <section id="m-busqueda" class="paper-section">
@@ -207,14 +218,32 @@ const rankingWeightRows = [
         caption="Sumas acumuladas y conteo de faltantes por segmento · pipeline/quipu_rank/pipeline.py"
       />
       <div class="figure-pair">
-        <figure class="figure">
-          <QuipuViewer :cords="referenceCords" :highlight-ids="stateIds" label="Bloque estatal" :height="280" />
-          <figcaption>Figura 3a. Grupos estatales de la referencia: cuerdas 1–6 y 25.</figcaption>
-        </figure>
-        <figure class="figure">
-          <QuipuViewer :cords="referenceCords" :highlight-ids="localIds" label="Bloque local" :height="280" />
-          <figcaption>Figura 3b. Grupos locales: cuerdas 7–21 y 26.</figcaption>
-        </figure>
+        <div class="method-link-card">
+          <div class="method-link-copy">
+            <b>Figura 3a · Bloque estatal</b>
+            <p>Grupos estatales de la referencia: cuerdas 1–6 y 25, con subtotales 800, 700 y 500.</p>
+          </div>
+          <button
+            class="btn ghost"
+            type="button"
+            @click="emit('navigate', 'visualizer', 'QU1001', stateIds)"
+          >
+            Ver el bloque estatal
+          </button>
+        </div>
+        <div class="method-link-card">
+          <div class="method-link-copy">
+            <b>Figura 3b · Bloque local</b>
+            <p>Grupos locales de la referencia: cuerdas 7–21 y 26, con subtotales 800, 580 y 500.</p>
+          </div>
+          <button
+            class="btn ghost"
+            type="button"
+            @click="emit('navigate', 'visualizer', 'QU1001', localIds)"
+          >
+            Ver el bloque local
+          </button>
+        </div>
       </div>
     </section>
 

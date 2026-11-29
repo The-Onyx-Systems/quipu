@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import InfoTip from '../components/InfoTip.vue'
 import NullPlot from '../components/NullPlot.vue'
-import QuipuViewer from '../components/QuipuViewer.vue'
 import { percent, pValue } from '../lib/format'
 import type { AnalysisArtifact } from '../types'
 
@@ -35,9 +34,6 @@ const candidate = computed(
 )
 const validation = computed(() =>
   activeId.value ? props.artifact.validation[activeId.value] ?? null : null,
-)
-const detail = computed(() =>
-  activeId.value ? props.artifact.details[activeId.value] ?? null : null,
 )
 </script>
 
@@ -103,14 +99,6 @@ const detail = computed(() =>
             </div>
           </div>
         </div>
-
-        <QuipuViewer
-          v-if="detail"
-          :cords="detail.cords"
-          :highlight-ids="candidate.matched_segment?.cord_ids ?? []"
-          :label="candidate.quipu_id"
-          :height="300"
-        />
 
         <p class="caution">
           La prueba evalúa si el patrón depende del orden bajo este modelo de aleatorización. No

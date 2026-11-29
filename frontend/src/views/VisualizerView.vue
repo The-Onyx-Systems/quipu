@@ -9,7 +9,7 @@ import type { AnalysisArtifact, Candidate, Cord, CordIndex } from '../types'
 
 const props = defineProps<{
   artifact: AnalysisArtifact
-  targetId: string
+  request: { id: string; highlight: string[]; seq: number }
 }>()
 
 const emit = defineEmits<{
@@ -20,6 +20,7 @@ const emit = defineEmits<{
 const cordIndex = ref<CordIndex | null>(null)
 const loadError = ref('')
 const quipuId = ref('')
+const overrideHighlight = ref<string[] | null>(null)
 const query = ref('')
 const railOpen = ref(false)
 const selectedCordId = ref('')
@@ -27,17 +28,21 @@ const selectedCordId = ref('')
 onMounted(async () => {
   try {
     cordIndex.value = await loadCordIndex()
-    quipuId.value = props.targetId || cordIndex.value.reference.quipu_id
+    quipuId.value = props.request.id || cordIndex.value.reference.quipu_id
   } catch (error) {
     loadError.value = error instanceof Error ? error.message : 'No se pudo cargar el índice de cuerdas.'
   }
 })
 
 watch(
-  () => props.targetId,
-  (target) => {
-    if (target) quipuId.value = target
+  () => props.request,
+  (request) => {
+    if (!request.id) return
+    quipuId.value = request.id
+    overrideHighlight.value = request.highlight.length ? [...request.highlight] : null
+    selectedCordId.value = ''
   },
+  { immediate: true },
 )
 
 const REFERENCE_ID = 'QU1001'
@@ -100,7 +105,7 @@ const activeCords = computed(() => {
 const activeCandidate = computed(() => candidatesById.value.get(quipuId.value) ?? null)
 
 const highlightIds = computed(
-  () => activeCandidate.value?.matched_segment?.cord_ids ?? [],
+  () => overrideHighlight.value ?? activeCandidate.value?.matched_segment?.cord_ids ?? [],
 )
 
 const selectedCord = computed(() => {
@@ -120,6 +125,7 @@ const selectedChildren = computed(() => {
 
 function pickQuipu(id: string) {
   quipuId.value = id
+  overrideHighlight.value = null
   selectedCordId.value = ''
   railOpen.value = false
   emit('select', id)

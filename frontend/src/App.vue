@@ -22,7 +22,7 @@ const view = ref<View>('overview')
 const artifact = ref<AnalysisArtifact | null>(null)
 const loadError = ref('')
 const selectedId = ref('')
-const visualizerId = ref('')
+const visualizerRequest = ref({ id: '', highlight: [] as string[], seq: 0 })
 
 onMounted(async () => {
   try {
@@ -38,9 +38,16 @@ function selectCandidate(quipuId: string) {
   selectedId.value = quipuId
 }
 
-function navigate(target: string, quipuId?: string) {
+function navigate(target: string, quipuId?: string, highlightIds?: string[]) {
   if (!views.some((item) => item.id === target)) return
-  if (target === 'visualizer' && quipuId) visualizerId.value = quipuId
+  if (target === 'visualizer' && quipuId) {
+    const request = visualizerRequest.value
+    visualizerRequest.value = {
+      id: quipuId,
+      highlight: highlightIds ?? [],
+      seq: request.seq + 1,
+    }
+  }
   view.value = target as View
 }
 </script>
@@ -91,7 +98,7 @@ function navigate(target: string, quipuId?: string) {
       <VisualizerView
         v-else-if="view === 'visualizer'"
         :artifact="artifact"
-        :target-id="visualizerId"
+        :request="visualizerRequest"
         @select="selectCandidate"
         @navigate="navigate"
       />
