@@ -86,12 +86,12 @@ function childCount(cord: Cord): number {
               <tr>
                 <th>Rango</th>
                 <th>Ficha</th>
-                <th>Patrón <InfoTip text="Bloque del modelo de Huánuco con el que la ficha obtuvo su mejor ajuste: estatal o local." /></th>
-                <th>Similitud <InfoTip text="Compatibilidad estructural combinada entre 0 y 1. Ver Método, sección de puntuación." /></th>
-                <th>p ajustado <InfoTip text="Valor p de la prueba de permutación, corregido por el número de fichas probadas." :link="{ href: 'https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html', label: 'Corrección en statsmodels' }" /></th>
-                <th>Efecto <InfoTip text="Diferencia entre la puntuación observada y el promedio de las permutaciones de la misma ficha." /></th>
-                <th>Cobertura <InfoTip text="Proporción de cuerdas principales con valor registrado." /></th>
-                <th>Estabilidad <InfoTip text="Presencia del candidato entre los diez primeros cuando cambian los pesos de las subpuntuaciones." /></th>
+                <th>Patrón <InfoTip text="Bloque del modelo de Huánuco con el que la ficha obtuvo su mejor ajuste: estatal o local."  placement="below"/></th>
+                <th>Similitud <InfoTip text="Compatibilidad estructural combinada entre 0 y 1. Ver Método, sección de puntuación."  placement="below"/></th>
+                <th>p ajustado <InfoTip text="Valor p de la prueba de permutación, corregido por el número de fichas probadas." :link="{ href: 'https://www.statsmodels.org/stable/generated/statsmodels.stats.multitest.multipletests.html', label: 'Corrección en statsmodels' }"  placement="below"/></th>
+                <th>Efecto <InfoTip text="Diferencia entre la puntuación observada y el promedio de las permutaciones de la misma ficha."  placement="below"/></th>
+                <th>Cobertura <InfoTip text="Proporción de cuerdas principales con valor registrado."  placement="below"/></th>
+                <th>Estabilidad <InfoTip text="Presencia del candidato entre los diez primeros cuando cambian los pesos de las subpuntuaciones."  placement="below"/></th>
               </tr>
             </thead>
             <tbody>
@@ -152,10 +152,10 @@ function childCount(cord: Cord): number {
           <table>
             <thead>
               <tr>
-                <th>Orden <InfoTip text="Posición ordinal de la cuerda dentro de su ficha; no es una distancia física." /></th>
-                <th>Valor <InfoTip text="Valor registrado. «No disponible» significa dato ausente, no cero." /></th>
+                <th>Orden <InfoTip text="Posición ordinal de la cuerda dentro de su ficha; no es una distancia física."  placement="below"/></th>
+                <th>Valor <InfoTip text="Valor registrado. «No disponible» significa dato ausente, no cero."  placement="below"/></th>
                 <th>Estado</th>
-                <th>Código de color <InfoTip text="Código cromático original de la ficha. Se muestra tal cual; no se le atribuye un significado fijo." /></th>
+                <th>Código de color <InfoTip text="Código cromático original de la ficha. Se muestra tal cual; no se le atribuye un significado fijo."  placement="below"/></th>
                 <th>Color</th>
                 <th>Subs.</th>
               </tr>

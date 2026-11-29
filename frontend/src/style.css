@@ -132,7 +132,7 @@ h3 { margin: 26px 0 10px; font-size: 16px; font-weight: 600; }
 .qv-btn:hover { border-color: var(--sea); color: var(--sea); }
 .qv-btn.on { background: var(--sea-soft); border-color: var(--sea); color: var(--sea); }
 .qv-zoom { min-width: 44px; text-align: center; font: 500 13px var(--mono); color: var(--faint); }
-.qv-scroll { position: relative; overflow: auto; background: #fdfcf9; cursor: grab; user-select: none; }
+.qv-scroll { position: relative; overflow: auto; background: #fdfcf9; cursor: grab; user-select: none; touch-action: pan-x pan-y; }
 .qv svg { display: block; }
 .qv-scroll:active { cursor: grabbing; }
 .qv-empty { padding: 24px; color: var(--faint); font-size: 14px; }
@@ -215,6 +215,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .info-tip:hover, .info-tip:focus-visible { border-color: var(--sea); color: var(--sea); }
 .info-pop { position: absolute; z-index: 30; bottom: calc(100% + 9px); inset-inline-start: 50%; transform: translateX(-50%); width: 250px; padding: 11px 13px; border-radius: 6px; background: #22333a; color: #eef3f0; font-size: 12.5px; line-height: 1.55; font-family: var(--sans); text-align: start; white-space: normal; display: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); }
 .info-tip:hover .info-pop, .info-tip:focus-visible .info-pop { display: block; }
+.info-pop.below { top: calc(100% + 9px); bottom: auto; }
 .info-pop a { display: block; margin-top: 7px; color: #9fc3cd; }
 
 /* ---------- paper (método) ---------- */
