@@ -24,7 +24,7 @@ const overrideHighlight = ref<string[] | null>(null)
 const query = ref('')
 const REFERENCE_ID = 'QU1001'
 
-const railOpen = ref(false)
+const railOpen = ref(window.innerWidth > 900)
 const selectedCordId = ref('')
 const compareId = ref(REFERENCE_ID)
 
@@ -170,7 +170,7 @@ function colorLine(cord: Cord): string {
 </script>
 
 <template>
-  <div class="viz">
+  <div class="viz" :class="{ 'rail-open': railOpen }">
     <aside class="viz-rail" :class="{ open: railOpen }" aria-label="Fichas del corpus">
       <div class="viz-rail-head">
         <label class="search-box">
@@ -210,7 +210,6 @@ function colorLine(cord: Cord): string {
     >
       Fichas
     </button>
-
     <section class="viz-stage">
       <div v-if="cordIndex" class="viz-workspace">
         <QuipuWorkspace

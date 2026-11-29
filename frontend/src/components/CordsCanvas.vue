@@ -71,6 +71,9 @@ const rotatedValues = computed(
 )
 const showCodes = computed(() => effectiveSpacing.value >= 40)
 
+/** Knot size follows the spacing tier so knots of adjacent cords never touch. */
+const knotK = computed(() => Math.min(0.95, Math.max(0.6, spacing.value / 26)))
+
 const contentW = computed(() => PAD * 2 + Math.max(1, primaries.value.length) * spacing.value)
 
 const svgContent = computed(() => {
@@ -118,7 +121,7 @@ const svgContent = computed(() => {
       group += stripeTicks(x, ROPE_Y + 3, ROPE_Y + CORD_L - 3, color.stripe)
     }
     if (props.layers.nudos && cord.total_value !== null) {
-      group += knotsFor(cord.total_value, x, ROPE_Y, CORD_L, 0.95, knotColor)
+      group += knotsFor(cord.total_value, x, ROPE_Y, CORD_L, knotK.value, knotColor)
     }
     if (props.layers.subs) {
       item.children.slice(0, MAX_VISIBLE_SUBS).forEach((child, childIndex) => {
@@ -134,7 +137,7 @@ const svgContent = computed(() => {
           (childSel ? `<rect x="${sx - 8}" y="${attach + 20}" width="16" height="${childLength + 6}" rx="5" class="viz-sel-ring"/>` : '') +
           `<path d="${path}" fill="none" stroke="${cordLineColor(child.color_pattern, colored)}" stroke-width="2.6"/>` +
           (props.layers.nudos && child.total_value !== null
-            ? knotsFor(child.total_value, sx, attach + 22, childLength, 0.62, colored ? childColor.base : '#a9b1ab')
+            ? knotsFor(child.total_value, sx, attach + 22, childLength, knotK.value * 0.66, colored ? childColor.base : '#a9b1ab')
             : '') +
           `</g>`
       })

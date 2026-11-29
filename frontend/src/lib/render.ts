@@ -73,7 +73,10 @@ function knotLong(count: number, x: number, y: number, k: number, color: string)
   return out
 }
 
-/** Knots drawn by decimal position, units at the bottom. */
+/** Knots drawn by decimal position, units at the bottom. Each decimal
+ * position owns the vertical zone down to the next position; clusters are
+ * scaled to fit their zone and stacked knots keep a small gap, so knots
+ * never overlap each other. */
 export function knotsFor(
   value: number,
   x: number,
@@ -82,17 +85,22 @@ export function knotsFor(
   k: number,
   color: string,
 ): string {
+  const specs = valueKnots(value)
   let out = ''
-  for (const spec of valueKnots(value)) {
+  specs.forEach((spec, index) => {
+    const nextFrac = specs[index + 1]?.yFrac ?? 1.02
+    const zonePx = Math.max(0, (nextFrac - 0.03 - spec.yFrac) * length)
+    const clusterK =
+      spec.kind === 'simple' ? Math.min(k, zonePx / ((spec.count - 1) * 9.8 + 9.2)) : k
     const y = top + spec.yFrac * length
     if (spec.kind === 'simple') {
-      for (let j = 0; j < spec.count; j++) out += knotSimple(x, y + j * 8.6 * k, k, color)
+      for (let j = 0; j < spec.count; j++) out += knotSimple(x, y + j * 9.8 * clusterK, clusterK, color)
     } else if (spec.kind === 'eight') {
-      out += knotEight(x, y, k, color)
+      out += knotEight(x, y, clusterK, color)
     } else {
-      out += knotLong(spec.count, x, y, k, color)
+      out += knotLong(spec.count, x, y, clusterK, color)
     }
-  }
+  })
   return out
 }
 
