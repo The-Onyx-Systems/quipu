@@ -6,6 +6,18 @@ export interface ScoreComponents {
   coverage: number
 }
 
+export interface Cord {
+  cord_id: string
+  recorded_order: number | null
+  record_index: number
+  total_value: number | null
+  color_pattern: string | null
+  value_status: string
+  color_status: string
+  okr_level?: number
+  parent_cord_id?: string | null
+}
+
 export interface Candidate {
   rank?: number
   quipu_id: string
@@ -32,17 +44,6 @@ export interface Candidate {
   null_summary: { mean: number; sd: number; permutations: number } | null
 }
 
-export interface Cord {
-  cord_id: string
-  recorded_order: number | null
-  record_index: number
-  total_value: number | null
-  color_pattern: string | null
-  value_status: string
-  color_status: string
-  subsidiary_count: number
-}
-
 export interface AnalysisArtifact {
   schema_version: string
   dataset_version: string
@@ -62,6 +63,7 @@ export interface AnalysisArtifact {
     random_seed: number
     null_model: string
     permutation_unit: string
+    min_primary_cords: number
     min_value_coverage: number
     multiple_testing: string
     score_weights: Record<string, number>
@@ -69,6 +71,7 @@ export interface AnalysisArtifact {
   }
   huanuco_reference: {
     reference_id: string
+    cords?: Cord[]
     blocks: Record<
       string,
       { groups: number[][]; expected_group_totals: number[]; expected_total: number }

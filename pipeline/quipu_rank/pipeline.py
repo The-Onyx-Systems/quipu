@@ -34,6 +34,7 @@ class SequenceData:
     quipu_id: str
     alias: str | None
     cords: list[dict[str, Any]]
+    all_cords: list[dict[str, Any]]
     values: np.ndarray
     colors: np.ndarray
     orders: np.ndarray
@@ -111,6 +112,7 @@ def read_corpus(path: Path) -> tuple[list[SequenceData], dict[str, Any]]:
                 quipu_id=quipu["quipu_id"],
                 alias=quipu["alias"],
                 cords=primary,
+                all_cords=cords,
                 values=np.array(
                     [
                         np.nan if cord["total_value"] is None else cord["total_value"]
@@ -339,6 +341,22 @@ def score_sequence(
     return best
 
 
+def read_reference_cords(path: Path) -> list[dict[str, Any]]:
+    with sqlite3.connect(path) as connection:
+        connection.row_factory = sqlite3.Row
+        rows = connection.execute(
+            """
+            SELECT cord_id, record_index, recorded_order, total_value,
+                   color_pattern, value_status, color_status, okr_level,
+                   parent_cord_id
+            FROM cord
+            WHERE quipu_id = 'QU1001'
+            ORDER BY COALESCE(recorded_order, record_index), record_index, cord_id
+            """
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
 def empirical_p(observed: float, null: np.ndarray) -> float:
     return float((1 + np.count_nonzero(null >= observed)) / (len(null) + 1))
 
@@ -416,6 +434,7 @@ def analyze(
                 quipu_id=sequence.quipu_id,
                 alias=sequence.alias,
                 cords=sequence.cords,
+                all_cords=sequence.all_cords,
                 values=sequence.values[order],
                 colors=sequence.colors[order],
                 orders=sequence.orders,
@@ -504,9 +523,10 @@ def analyze(
                     "color_pattern": cord["color_pattern"],
                     "value_status": cord["value_status"],
                     "color_status": cord["color_status"],
-                    "subsidiary_count": int(sequence.subsidiary_counts[index]),
+                    "okr_level": cord["okr_level"],
+                    "parent_cord_id": cord["parent_cord_id"],
                 }
-                for index, cord in enumerate(sequence.cords)
+                for cord in sequence.all_cords
             ],
         }
 
@@ -558,6 +578,7 @@ def analyze(
         },
         "huanuco_reference": {
             "reference_id": "QU1001",
+            "cords": read_reference_cords(reference_path),
             "blocks": {
                 name: {
                     "groups": model["orders"],
