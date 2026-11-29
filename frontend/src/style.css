@@ -204,7 +204,6 @@ dt { color: var(--muted); } dd { font-family: var(--mono); text-align: end; }
   .model-band { flex-direction: column; }
   .model-totals { width: 100%; justify-content: flex-start; padding-inline-start: 60px; }
   .model-totals div { min-width: 90px; }
-  .candidate-detail { grid-row: 1; }
   .validation-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .validation-picker .kicker { grid-column: 1 / -1; }
   .validation-picker button { padding-inline: 7px; gap: 5px; justify-content: center; }
