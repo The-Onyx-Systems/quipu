@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import CordsCanvas from './CordsCanvas.vue'
 import CompareStrips from './CompareStrips.vue'
 import GroupsBoard from './GroupsBoard.vue'
@@ -61,6 +61,22 @@ const layers = ref<VizLayers>({
 })
 const patternHighlight = ref<string[] | null>(null)
 const canvasEl = ref<InstanceType<typeof CordsCanvas> | null>(null)
+const toolbarEl = ref<HTMLElement | null>(null)
+const toolbarHeight = ref(60)
+
+let toolbarObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (!toolbarEl.value) return
+  const measure = () => {
+    toolbarHeight.value = Math.round(toolbarEl.value?.getBoundingClientRect().height ?? 60)
+  }
+  measure()
+  toolbarObserver = new ResizeObserver(measure)
+  toolbarObserver.observe(toolbarEl.value)
+})
+
+onBeforeUnmount(() => toolbarObserver?.disconnect())
 
 const effectiveHighlight = computed(
   () => patternHighlight.value ?? props.highlightIds ?? [],
@@ -110,8 +126,8 @@ function onSelect(cordId: string) {
 </script>
 
 <template>
-  <div class="ws">
-    <div class="ws-toolbar" role="toolbar" aria-label="Vistas y capas del visualizador">
+  <div class="ws" :style="{ '--ws-toolbar-h': `${toolbarHeight}px` }">
+    <div ref="toolbarEl" class="ws-toolbar" role="toolbar" aria-label="Vistas y capas del visualizador">
       <div class="ws-view-switch" role="group" aria-label="Vistas">
         <button
           v-for="item in VIEWS"
@@ -158,6 +174,7 @@ function onSelect(cordId: string) {
       :highlight-ids="effectiveHighlight"
       :layers="layers"
       :label="label"
+      :top-inset="toolbarHeight"
       @select="onSelect"
     />
     <GroupsBoard

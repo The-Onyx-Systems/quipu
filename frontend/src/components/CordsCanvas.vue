@@ -20,8 +20,9 @@ const props = withDefaults(
     highlightIds?: string[]
     layers: VizLayers
     label?: string
+    topInset?: number
   }>(),
-  { highlightIds: () => [], label: '' },
+  { highlightIds: () => [], label: '', topInset: 60 },
 )
 
 const emit = defineEmits<{ select: [cordId: string] }>()
@@ -162,14 +163,15 @@ const svgContent = computed(() => {
 function fitView() {
   const { w, h } = size.value
   if (!w || !h) return
+  const usableH = Math.max(120, h - props.topInset)
   const k = Math.max(
     0.02,
-    Math.min(1.5, Math.min((w - 48) / Math.max(1, contentW.value), (h - 56) / CONTENT_H)),
+    Math.min(1.5, Math.min((w - 48) / Math.max(1, contentW.value), (usableH - 56) / CONTENT_H)),
   )
   view.value = {
     k,
     x: (w - contentW.value * k) / 2,
-    y: (h - CONTENT_H * k) / 2 + 4,
+    y: props.topInset + (usableH - CONTENT_H * k) / 2 + 4,
   }
 }
 
@@ -287,6 +289,11 @@ watch(
     selectedId.value = ''
     fitView()
   },
+)
+
+watch(
+  () => props.topInset,
+  () => fitView(),
 )
 
 function tipLines(cord: Cord): { label: string; value: string }[] {
