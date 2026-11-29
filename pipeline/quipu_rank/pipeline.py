@@ -73,7 +73,7 @@ def read_corpus(path: Path) -> tuple[list[SequenceData], dict[str, Any]]:
             """
             SELECT cord_id, quipu_id, record_index, recorded_order, total_value,
                    color_pattern, value_status, color_status, okr_level,
-                   parent_cord_id
+                   parent_cord_id, okr_group_id
             FROM cord
             ORDER BY quipu_id, COALESCE(recorded_order, record_index),
                      record_index, cord_id
@@ -350,6 +350,7 @@ def cord_record(cord: dict[str, Any]) -> dict[str, Any]:
         "color_status": cord["color_status"],
         "okr_level": cord["okr_level"],
         "parent_cord_id": cord["parent_cord_id"],
+        "okr_group_id": cord.get("okr_group_id"),
     }
 
 

@@ -16,6 +16,7 @@ export interface Cord {
   color_status: string
   okr_level?: number
   parent_cord_id?: string | null
+  okr_group_id?: number | null
 }
 
 export interface Candidate {

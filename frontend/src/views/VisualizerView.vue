@@ -22,8 +22,11 @@ const loadError = ref('')
 const quipuId = ref('')
 const overrideHighlight = ref<string[] | null>(null)
 const query = ref('')
+const REFERENCE_ID = 'QU1001'
+
 const railOpen = ref(false)
 const selectedCordId = ref('')
+const compareId = ref(REFERENCE_ID)
 
 onMounted(async () => {
   try {
@@ -44,8 +47,6 @@ watch(
   },
   { immediate: true },
 )
-
-const REFERENCE_ID = 'QU1001'
 
 const candidatesById = computed(() => {
   const map = new Map<string, Candidate>()
@@ -101,6 +102,27 @@ const activeCords = computed(() => {
   if (fromIndex) return fromIndex
   return props.artifact.details[quipuId.value]?.cords ?? []
 })
+
+const compareCords = computed(() => {
+  if (!cordIndex.value) return []
+  if (compareId.value === REFERENCE_ID) return cordIndex.value.reference.cords
+  return cordIndex.value.quipus.find((item) => item.quipu_id === compareId.value)?.cords ?? []
+})
+
+const compareOptions = computed(() => {
+  if (!cordIndex.value) return []
+  return [
+    { id: REFERENCE_ID, label: 'QU1001 · referencia moderna' },
+    ...cordIndex.value.quipus.map((entry) => ({
+      id: entry.quipu_id,
+      label: entry.alias ? `${entry.quipu_id} · ${entry.alias}` : entry.quipu_id,
+    })),
+  ]
+})
+
+const activeCompareLabel = computed(
+  () => compareOptions.value.find((option) => option.id === compareId.value)?.label ?? compareId.value,
+)
 
 const activeCandidate = computed(() => candidatesById.value.get(quipuId.value) ?? null)
 
@@ -195,7 +217,12 @@ function colorLine(cord: Cord): string {
           :cords="activeCords"
           :highlight-ids="highlightIds"
           :label="quipuId"
+          :compare-cords="compareCords"
+          :compare-label="activeCompareLabel"
+          :compare-options="compareOptions"
+          :compare-id="compareId"
           @select="selectCord"
+          @pick-compare="(id: string) => (compareId = id)"
         />
         <aside v-if="selectedCord" class="viz-inspector">
           <div class="viz-inspector-head">

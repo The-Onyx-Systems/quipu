@@ -4,11 +4,21 @@ Vue 3 + Vite interface for exploring the saved QuipuRank analysis. It loads
 `public/data/analysis.json` and never runs corpus analysis in the browser.
 
 The cord visualizer is a port of the project's reference implementation
-(`quipu.html` at the repository root): cylindrical ropes, knots drawn by
-decimal position, Ascher color codes with their textual labels, subsidiary
-branches, zoom, pan and cord tooltips. It lives in the dedicated Explorar
-tab as a full-viewport workspace (`src/components/QuipuWorkspace.vue`);
+(`quipu.html` at the repository root), drawn as a flat 2D diagram: plain
+color lines for cords (no borders or gradients) and knots with a clear
+black outline, placed by decimal position. It lives in the dedicated
+Explorar tab as a full-viewport workspace (`src/components/QuipuWorkspace.vue`);
 every other view links into it instead of embedding a viewer.
+
+The workspace restores the reference visualizer's structure:
+
+- Views: Cuerdas (pan/zoom canvas), Grupos (cards per recorded group),
+  Patrones (repeated values, color runs, progressions), Números (digit
+  grid per decimal position) and Comparar (two fichas side by side with
+  per-position differences).
+- Layers: Colores, Valores, Nudos, Subsidiarias and Segmento, applied
+  consistently across the cord views.
+- Dense fichas hide labels that would overlap; zooming in reveals them.
 
 Structure:
 
